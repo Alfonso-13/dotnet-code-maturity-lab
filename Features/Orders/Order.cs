@@ -15,6 +15,7 @@ public sealed class Order
         UnitPrice = unitPrice;
         Subtotal = quantity * unitPrice;
         Status = OrderStatus.Created;
+        Revision = 1;
     }
 
     public Guid Id { get; private set; }
@@ -28,6 +29,8 @@ public sealed class Order
     public decimal Subtotal { get; private set; }
 
     public OrderStatus Status { get; private set; }
+
+    public long Revision { get; private set; }
 }
 
 public enum OrderStatus

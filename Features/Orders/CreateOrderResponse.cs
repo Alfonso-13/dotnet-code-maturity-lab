@@ -6,7 +6,8 @@ public sealed record CreateOrderResponse(
     int Quantity,
     decimal UnitPrice,
     decimal Subtotal,
-    string Status)
+    string Status,
+    long Revision)
 {
     public static CreateOrderResponse FromOrder(Order order) => new(
         order.Id,
@@ -14,5 +15,6 @@ public sealed record CreateOrderResponse(
         order.Quantity,
         order.UnitPrice,
         order.Subtotal,
-        order.Status.ToString());
+        order.Status.ToString(),
+        order.Revision);
 }

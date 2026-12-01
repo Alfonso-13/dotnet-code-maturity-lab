@@ -38,6 +38,8 @@
     <Compile Include="..\Features\Orders\MiddleLabCodeExamples.cs" Link="Features\Orders\MiddleLabCodeExamples.cs" />
     <Compile Include="..\Features\Orders\IMiddleLabEvidenceService.cs" Link="Features\Orders\IMiddleLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\StaticMiddleLabEvidenceService.cs" Link="Features\Orders\StaticMiddleLabEvidenceService.cs" />
+    <Compile Include="..\Features\Orders\ISeniorLabEvidenceService.cs" Link="Features\Orders\ISeniorLabEvidenceService.cs" />
+    <Compile Include="..\Features\Orders\StaticSeniorLabEvidenceService.cs" Link="Features\Orders\StaticSeniorLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\Order.cs" Link="Features\Orders\Order.cs" />
 
     <Content Include="..\wwwroot\app.css" Link="wwwroot\app.css" />

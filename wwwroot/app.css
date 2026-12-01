@@ -707,8 +707,8 @@ body:has(.lab-workspace) .main-content { height: 100%; min-height: 0; }
 .lab-level-card.available { border-top: 4px solid var(--brand-red); }
 .lab-level-card.dark { color: white; background: var(--ink); border-color: var(--ink); }
 .lab-level-number { position: absolute; top: 1.5rem; right: 1.5rem; color: #a3abb1; font-family: monospace; font-size: .7rem; }
-.lab-level-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 1.4rem; color: white; background: var(--ink); border-radius: 10px; font-family: Montserrat; font-weight: 900; }
-.lab-level-card.dark .lab-level-icon { color: var(--ink); background: white; }
+.lab-level-icon { width: 64px; height: 64px; margin-bottom: 1rem; }
+.lab-level-icon img { display: block; width: 100%; height: 100%; border-radius: 12px; }
 .lab-level-card > small { color: var(--brand-red); font-weight: 900; text-transform: uppercase; }
 .lab-level-card h2 { margin: .55rem 0 .75rem; font-size: 1.65rem; }
 .lab-level-card > p { min-height: 62px; color: var(--muted); line-height: 1.55; }
@@ -1316,11 +1316,13 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 .code-protagonist > header { min-height: 42px; }
 .code-protagonist pre { min-height: 0; padding: clamp(1rem,2vw,1.5rem); }
 .code-protagonist code { font-size: clamp(.78rem,1.15vw,.96rem); line-height: 1.7; }
-.code-window-label { padding: .18rem .48rem; border: 1px solid #5b6268; border-radius: 999px; color: #d7dcdf; font-size: .5rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.code-window-label, .code-quality-label { padding: .18rem .48rem; border: 1px solid; border-radius: 999px; font-size: .5rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.code-window-label { overflow: hidden; max-width: 19rem; color: #b9d6e8; background: #1a303e; border-color: #3c6278; text-overflow: ellipsis; }
+.code-quality-label { flex: 0 0 auto; }
+.code-quality-bad { color: #ffaaa7; background: #482426; border-color: #784044; }
+.code-quality-good { color: #92e5b9; background: #173d2a; border-color: #2e6849; }
 .code-protagonist.bad-practice { border-top: 3px solid #ef5350; }
-.code-protagonist.bad-practice .code-window-label { color: #ffaaa7; background: #482426; border-color: #784044; }
 .code-protagonist.good-practice { border-top: 3px solid #34b779; }
-.code-protagonist.good-practice .code-window-label { color: #92e5b9; background: #173d2a; border-color: #2e6849; }
 .code-compare-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; min-height: 0; }
 .code-compare-grid .code-protagonist { height: 100%; }
 .code-question-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; margin-top: 0; }
@@ -1450,7 +1452,7 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 .learning-module-shell .code-protagonist > header { box-sizing: border-box; flex: 0 0 46px; width: 100%; height: 46px; min-height: 46px; max-height: 46px; padding: 0 .55rem 0 .7rem; }
 .learning-module-shell .csharp-code-card > header > div { flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden; }
 .learning-module-shell .csharp-code-card > header strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.learning-module-shell .code-window-label { flex: 0 0 auto; white-space: nowrap; }
+.learning-module-shell .code-window-label { flex: 0 1 auto; min-width: 0; }
 .learning-module-shell .csharp-code-card > header .code-copy-icon { display: grid; flex: 0 0 30px; place-items: center; width: 30px; min-width: 30px; height: 30px; min-height: 30px; margin-left: .55rem; padding: 0; color: #d8d8d8; background: #333337; border: 1px solid #55555b; border-radius: 4px; cursor: pointer; }
 .learning-module-shell .code-copy-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .learning-module-shell .code-copy-icon:hover { color: white; background: #414147; border-color: #7c7c84; }
@@ -1545,8 +1547,12 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 }
 
 .hint-modal {
+    box-sizing: border-box;
+    width: min(100%, 640px);
+    max-height: calc(100dvh - 2rem);
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .hint-modal-header {
@@ -1624,6 +1630,7 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 }
 
 .hint-modal-body {
+    min-width: 0;
     padding: clamp(1.35rem,4vw,2.25rem);
 }
 
@@ -1633,14 +1640,19 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 
 .hint-modal-body > code {
     display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 5rem;
     margin-top: 1rem;
     padding: .8rem 1rem;
-    overflow-x: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
     color: #d4d4d4;
     background: rgba(2,6,9,.46);
     border: 1px solid rgba(255,255,255,.20);
-    font: .74rem/1.5 Consolas,"Cascadia Code",monospace;
-    white-space: nowrap;
+    font: .68rem/1.55 Consolas,"Cascadia Code",monospace;
+    white-space: pre-wrap;
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 }
@@ -1648,6 +1660,7 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 @media (max-width: 520px) {
     .hint-modal-header { min-height: 66px; padding: .7rem .7rem .7rem 1rem; }
     .hint-modal-body { padding: 1.25rem 1rem; }
+    .hint-modal-body > code { font-size: .64rem; }
 }
 
 /* Reproductor compartido: el desplazamiento vertical pertenece al editor */

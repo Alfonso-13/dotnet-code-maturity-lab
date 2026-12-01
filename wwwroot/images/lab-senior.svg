@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title">
+  <title id="title">Order reliability laboratory</title>
+  <rect width="80" height="80" rx="14" fill="#f6f8f8"/>
+  <rect x="13" y="16" width="54" height="42" rx="5" fill="#101820"/>
+  <path d="M19 49h42M22 39l9-7 8 6 9-14 10 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="39" r="2.5" fill="#e53935"/><circle cx="39" cy="38" r="2.5" fill="#e53935"/><circle cx="58" cy="32" r="2.5" fill="#e53935"/>
+  <path d="M31 66a14 14 0 0 0 22-4m-4 0h5v5M49 66a14 14 0 0 1-22-4m4 0h-5v5" fill="none" stroke="#e53935" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

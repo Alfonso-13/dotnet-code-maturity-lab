@@ -14,7 +14,8 @@ public static class LaboratoryContentCatalog
         new Dictionary<string, LaboratoryDefinition>(StringComparer.OrdinalIgnoreCase)
         {
             ["junior"] = new("junior", typeof(JuniorLaboratory)),
-            ["middle"] = new("middle", typeof(MiddleLaboratory))
+            ["middle"] = new("middle", typeof(MiddleLaboratory)),
+            ["senior"] = new("senior", typeof(SeniorLaboratory))
         };
 
     public static bool TryGet(string? level, out LaboratoryDefinition laboratory) =>

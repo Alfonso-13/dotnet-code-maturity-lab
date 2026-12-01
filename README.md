@@ -16,16 +16,16 @@
 
 ## About the project
 
-.NET Code Maturity Lab shows how one order-processing solution grows from C# fundamentals into a complete Junior application and then evolves through Middle-level design decisions. Instead of presenting isolated syntax, it connects language features, design intent, tests, persistence, HTTP, maintainability, and safe LLM boundaries through one domain.
+.NET Code Maturity Lab shows how one order-processing solution grows from C# fundamentals into a complete Junior application, evolves through Middle-level design decisions, and confronts Senior-level reliability and operational trade-offs. Instead of presenting isolated syntax, it connects language features, design intent, tests, persistence, HTTP, maintainability, and safe LLM boundaries through one domain.
 
-The available portfolio stages contain twenty-three bilingual modules, 115 code-first perspectives per language, thirty interview decisions, and two integrative laboratories. English is the default interface language; Spanish can be selected without duplicating the rendering model.
+The three available portfolio stages contain 33 bilingual modules, 165 code-first perspectives per language, 50 interview decisions, and three integrative laboratories. English is the default interface language; Spanish can be selected without duplicating the rendering model.
 
 ![Junior, Middle, and Senior learning levels](wwwroot/images/learning-level-badges.png)
 
 <details>
 <summary><strong>Resumen en español</strong></summary>
 
-.NET Code Maturity Lab es un laboratorio visual bilingüe para estudiar y defender decisiones prácticas de ingeniería .NET. Las etapas disponibles conectan trece módulos Junior y diez Middle, 115 perspectivas por idioma, treinta decisiones de entrevista y dos laboratorios integradores con persistencia, HTTP, diseño mantenible y límites seguros para LLM.
+.NET Code Maturity Lab es un laboratorio visual bilingüe para estudiar y defender decisiones prácticas de ingeniería .NET. Las tres etapas disponibles conectan trece módulos Junior, diez Middle y diez Senior: 165 perspectivas por idioma, cincuenta decisiones de entrevista y tres laboratorios integradores. La etapa Senior examina idempotencia, concurrencia, recuperación local y límites operativos.
 
 La aplicación local ejecuta ASP.NET Core, EF Core y SQLite. La demo pública de GitHub Pages comparte la misma interfaz y reglas, pero usa memoria temporal y una simulación determinista; nunca afirma disponer de una API, base de datos o proveedor de IA externos.
 
@@ -35,7 +35,7 @@ La aplicación local ejecuta ASP.NET Core, EF Core y SQLite. La demo pública de
 
 [Open the .NET Code Maturity Lab](https://alfonso-13.github.io/dotnet-code-maturity-lab/)
 
-The public build lets reviewers explore the complete Junior and Middle learning paths, interview simulators, history and ecosystem guides, and laboratory flows without credentials or a server process.
+The GitHub Pages build from this branch lets reviewers explore all three learning paths, interview simulators, history and ecosystem guides, and laboratory flows without credentials or a server process. The linked public site reflects the last deployment from `main`; this branch has not been published yet.
 
 | Profile | Runtime | Persistence | Intended use |
 | --- | --- | --- | --- |
@@ -66,14 +66,20 @@ Every module uses five perspectives with copyable C# examples, contextual hints,
 
 ## Middle stage
 
-Ten modules reuse the same learning player while shifting the evidence from syntax to maintainable design: applied SOLID, dependency injection, strategy and composition, safe refactoring, EF Core query and index behavior, ProblemDetails, JWT claims and policy authorization, HTTP integration, pragmatic architecture boundaries, and maintainable AI integration. The stage includes 50 bilingual perspectives, fourteen interview decisions, and a capstone that checks architecture choices, the implemented HTTP/persistence flow, and the configured AI boundary. A separately labeled timeout simulation shows the safe AI fallback. JWT policy, 409 conflict handling, and EF migrations are educational examples, not behaviors claimed by the current local API.
+Ten modules reuse the same learning player while shifting the evidence from syntax to maintainable design: applied SOLID, dependency injection, strategy and composition, safe refactoring, EF Core query and index behavior, ProblemDetails, JWT claims and policy authorization, HTTP integration, pragmatic architecture boundaries, and maintainable AI integration. The stage includes 50 bilingual perspectives, fourteen interview decisions, and a capstone that checks architecture choices, the implemented HTTP/persistence flow, and the configured AI boundary. A separately labeled timeout simulation shows the safe AI fallback. JWT policy remains an educational example. The local API now also exposes separate Senior-stage idempotency and revision-conflict exercises; the Middle lesson examples do not claim those exact endpoints.
+
+## Senior stage
+
+Ten modules and 50 bilingual perspectives apply production reasoning to the same order flow: idempotency, optimistic concurrency, middleware and security, SQL migrations, local outbox recovery, bounded resilience, observability, architecture decisions, Azure deployment trade-offs, and AI operations. The 20-question interview simulator asks for decisions and evidence. The capstone runs a real local HTTP and SQLite retry, conflict, and injected recovery sequence; GitHub Pages shows an explicitly labeled browser-only simulation of those decisions. A local delivery receipt proves no remote notification, broker, or cloud deployment. See [DEV.md](DEV.md) for exact guarantees and limits.
 
 ## Engineering highlights
 
 - One shared bilingual component model with English-first canonical routes.
 - One visual course, interview, and laboratory shell for every seniority level; catalogs change the content without duplicating the design.
 - Thin server and static hosts that select persistence and runtime capabilities through dependency injection.
-- EF Core and SQLite persistence behind an `IOrderStore` contract.
+- EF Core and SQLite persistence behind an `IOrderStore` contract, with migrations that preserve an existing local database.
+- Senior-stage local API exercises for idempotent order creation, revision conflicts, and a bounded SQLite Outbox handoff. The local receipt is not an email or broker delivery.
+- A separate JWT-protected operations endpoint demonstrates 401, 403, and per-process 429 responses without changing the open learning laboratory.
 - Real Minimal API endpoints with unit, persistence, route-contract, and HTTP integration coverage.
 - Configurable server-only Gemini adapter with constrained output, timeout fallback, and human review. The default and Pages AI adapter is visibly labeled as deterministic simulation.
 - Browser-local learning progress namespaced by level, with an explicit migration that preserves existing Junior history.
@@ -104,7 +110,7 @@ Alternatively:
 dotnet run --project DotnetCodeMaturityLab.csproj
 ```
 
-The server profile creates `App_Data/orders.db`. Local database files, build output, and deployment artifacts are ignored by Git.
+The server profile creates `App_Data/orders.db`. On the first launch after this update, an older `EnsureCreated` database is backed up as `orders.db.pre-migrations.bak`, then registered with EF Core migrations without deleting saved orders. Local database files, build output, and deployment artifacts are ignored by Git.
 
 To use a real AI provider in the local server, set `AI__Provider=Gemini` and `AI__ApiKey` in the server process environment before running `start-local.cmd` or `start-local.ps1`. Without those settings, AI is visibly labeled as a deterministic simulation. GitHub Pages always uses the simulation and never receives a provider key. See [DEV.md](DEV.md) for the configuration contract and limits.
 
@@ -115,13 +121,13 @@ dotnet test tests/DotnetCodeMaturityLab.Tests/DotnetCodeMaturityLab.Tests.csproj
 ./build-github-pages.ps1
 ```
 
-Architecture, configuration, route behavior, verification, troubleshooting, and deployment are documented in [DEV.md](DEV.md). Future Senior, architecture, and advanced AI curriculum candidates are kept separately in [TODO.md](TODO.md) so planned work is not confused with available functionality.
+Architecture, configuration, route behavior, verification, troubleshooting, and deployment are documented in [DEV.md](DEV.md). Future Architecture and advanced AI curriculum candidates are kept separately in [TODO.md](TODO.md) so planned work is not confused with available functionality.
 
 ## Scope and reuse
 
-This repository is an educational portfolio project, not a hosted production learning platform or a public AI service. The Pages build does not execute ASP.NET Core endpoints, SQLite, or an external model. A real public service would additionally require authentication, authorization, global abuse and budget controls, observability, migrations, secret management, and an explicit privacy policy.
+This repository is an educational portfolio project, not a hosted production learning platform or a public AI service. The Pages build does not execute ASP.NET Core endpoints, SQLite, or an external model. A real public service would additionally require authentication, authorization, global abuse and budget controls, exported observability, secret management, and an explicit privacy policy.
 
-Junior and Middle are available. Senior remains intentionally marked **Coming soon** until its learning path, laboratory, and interview questions are implemented and verified.
+Junior, Middle, and Senior are available in this branch. The later Architecture stage remains a separate proposal.
 
 ## License
 

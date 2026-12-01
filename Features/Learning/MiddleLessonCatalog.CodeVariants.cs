@@ -8,6 +8,7 @@ public static partial class MiddleLessonCatalog
     {
         "inyeccion-dependencias" => WithClassicVariant(lesson, 1, language, DependencyInjectionClassic(language)),
         "strategy-patrones" => WithClassicVariant(lesson, 1, language, StrategyClassic(language)),
+        "ef-core" => WithClassicVariant(lesson, 1, language, EfLoadingStrategies(language), 0),
         _ => lesson
     };
 
@@ -15,7 +16,8 @@ public static partial class MiddleLessonCatalog
         ModuleLesson lesson,
         int perspectiveIndex,
         AppLanguage language,
-        LessonCodeVariant classic)
+        LessonCodeVariant classic,
+        int defaultCodeVariantIndex = 1)
     {
         var steps = lesson.Steps.ToArray();
         var step = steps[perspectiveIndex];
@@ -29,10 +31,35 @@ public static partial class MiddleLessonCatalog
                     step.Left,
                     step.Right)
             ],
-            DefaultCodeVariantIndex = 1
+            DefaultCodeVariantIndex = defaultCodeVariantIndex
         };
         return lesson with { Steps = steps };
     }
+
+    private static LessonCodeVariant EfLoadingStrategies(AppLanguage language) => new(
+        T(language, "Eager versus lazy", "Eager frente a lazy"),
+        Good("EagerLoading.Example.cs", T(language, "EAGER · DESIGN EXAMPLE", "EAGER · EJEMPLO DE DISEÑO"),
+            ClassicCode(language,
+                "Eager loading requests Lines with the order.\n// Use it when both are needed; inspect SQL and data volume.",
+                "Eager solicita Lines junto con la orden.\n// Úsalo cuando necesitas ambas; revisa SQL y volumen de datos.",
+                """
+                Order order = await db.Orders
+                    .Include(item => item.Lines)
+                    .SingleAsync(item => item.Id == orderId, token);
+
+                decimal total = order.Lines.Sum(line => line.Quantity * line.UnitPrice);
+                """)),
+        Pane("LazyLoading.Example.cs", T(language, "LAZY · DESIGN EXAMPLE", "LAZY · EJEMPLO DE DISEÑO"),
+            ClassicCode(language,
+                "Lazy loading needs explicit configuration: for example,\n// EF Core proxies plus an overridable navigation.\n// Each access may cause N+1 queries; without configuration,\n// Lines access does not query the database.",
+                "Lazy requiere configuración explícita: por ejemplo,\n// proxies EF Core y una navegación sobrescribible.\n// Cada acceso puede causar N+1; sin configurar lazy,\n// acceder a Lines no consulta la base.",
+                """
+                Order[] orders = await db.Orders.ToArrayAsync(token);
+                foreach (Order order in orders)
+                {
+                    Console.WriteLine(order.Lines.Count);
+                }
+                """)));
 
     private static LessonCodeVariant DependencyInjectionClassic(AppLanguage language) => new(
         T(language, "Classic example", "Ejemplo clásico"),

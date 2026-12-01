@@ -9,6 +9,7 @@ public sealed class SqliteOrderStore(IDbContextFactory<OrderDbContext> contextFa
     {
         await using var database = await contextFactory.CreateDbContextAsync(cancellationToken);
         database.Orders.Add(order);
+        database.OrderOutbox.Add(new OrderOutboxEntry(order.Id));
         await database.SaveChangesAsync(cancellationToken);
     }
 

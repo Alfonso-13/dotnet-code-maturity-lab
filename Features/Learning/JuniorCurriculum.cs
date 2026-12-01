@@ -165,8 +165,8 @@ public static class JuniorCurriculum
         Topic(
             "task-async-await", "Task y async", "Task, Task<T>, async y await",
             "Task representa una operación que puede terminar en el futuro; no representa necesariamente un hilo.",
-            "Task permite observar finalización y errores; Task<T> además entrega un valor. ValueTask<T> es una optimización puntual para resultados frecuentemente síncronos. await suspende la continuación sin bloquear el hilo durante una espera de entrada o salida.",
-            ["Evita async void salvo controladores de eventos.", "Usa Task por defecto y ValueTask solo después de medir.", "CancellationToken permite solicitar cancelación cooperativa."],
+            "Task permite observar finalización y errores; Task<T> además entrega un valor. ValueTask<T> es una optimización puntual para resultados frecuentemente síncronos. await suspende la continuación sin bloquear el hilo durante I/O pendiente, pero no acelera un cálculo de CPU.",
+            ["Evita async void salvo controladores de eventos.", "Usa Task por defecto y ValueTask solo después de medir.", "Distingue I/O pendiente de trabajo de CPU; CancellationToken solicita cancelación cooperativa."],
             new("Sin resultado", "Task SaveAsync()", "Expone finalización y errores."),
             new("Con resultado", "Task<Order> GetAsync()", "Entrega una Order al completar."),
             "Usa asincronía para esperas de I/O y no envuelvas automáticamente cada operación en Task.Run.",

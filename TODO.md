@@ -1,13 +1,29 @@
 # Product backlog
 
-This file records future portfolio stages that are intentionally outside the completed Junior and Middle releases. Items remain proposals until their technical claims, package choices, and learning outcomes are validated against current primary documentation.
+This file records future portfolio stages outside the available Junior, Middle, and Senior paths. Items remain proposals until their technical claims, package choices, and learning outcomes are validated against current primary documentation.
 
-## Middle and Senior
+## Completed levels and release checks
 
 - Middle expanded release completed: ten bilingual modules, 50 perspectives per language, fourteen interview decisions, one capstone laboratory, level-scoped progress, and shared responsive UI are registered and available.
 - Keep Middle content current through evidence-backed corrections; add new topics only when they deepen maintainability decisions instead of duplicating Junior syntax coverage.
-- Complete the bilingual Senior learning path, laboratory, and interview simulator before marking the level available.
+- Senior now has ten bilingual modules, 50 perspectives per language, twenty interview decisions, and a capstone with real local HTTP/SQLite evidence or an explicitly labeled Pages simulation.
 - Preserve one shared UI and domain model; runtime capabilities must continue to be selected through configuration and dependency injection.
+
+Before publishing Senior, complete manual desktop, tablet, and portrait-mobile visual QA on the shared player, twenty-question interview, and capstone in both languages. Verify local HTTP/SQLite and Pages simulation in a browser; automated tests cannot prove responsive layout. Review the first real deployment before claiming its Pages status in README. No external broker, remote notification, live Azure resource, or production AI gateway is implemented.
+
+### Senior curriculum and interview acceptance criteria
+
+Senior should extend the same order API from a maintainable design to a service that can withstand failures, duplicates, load, and operational constraints. Each module should ask for a decision, its alternatives and costs, a code or configuration example, and observable evidence. Reuse the five-perspective player and bilingual content; avoid repeating Junior definitions or Middle refactoring exercises.
+
+- **C# and runtime under load:** distinguish asynchronous I/O from parallel CPU work; explain cancellation, thread-pool starvation, and bounded concurrency through a measurable order-processing scenario. Add garbage collection, allocation pressure, `IDisposable`/`IAsyncDisposable`, and resource ownership where a leak or latency problem makes them relevant. Delegates and events should be introduced through a real extension or notification case, not vocabulary alone.
+- **ASP.NET Core operations:** trace middleware and endpoint/filter execution, authentication and authorization boundaries, DI lifetime failures, and centralized error behavior. Diagnose a slow API using traces, request timing, profiling, and controlled load before proposing caching or other optimizations. Treat rate limits and security controls as part of the public contract.
+- **EF Core and SQL at scale:** inspect generated SQL and an execution plan with realistic data; compare projection, tracking, indexes, and query shape. Demonstrate a transaction boundary, optimistic concurrency conflict, and a safe migration path. Show how a database bottleneck is distinguished from application or network latency. Use a database-specific example only when its engine and setup are explicit.
+- **Reliable messaging:** compare a direct HTTP call with asynchronous messaging for the order notification workflow. Defend when a broker is justified, then show how duplicate delivery, a consumer crash, retry, dead-letter handling, and idempotent processing affect the result. Explain the outbox boundary and eventual consistency without claiming exactly-once delivery. Broker choice, such as RabbitMQ, requires a concrete operational trade-off.
+- **Resilience and observability:** exercise timeouts, cancellation, bounded retries with backoff, circuit breaking where justified, and failure isolation for external dependencies. Correlate logs, metrics, and traces without exposing secrets or customer data; turn a production incident into a diagnosis and recovery exercise.
+- **System design and deployment:** defend API scalability, caching and invalidation, load balancing, fault tolerance, availability targets, and cost versus complexity. Include container/CI/CD/Azure deployment decisions only with reproducible configuration and a measurable reason to use them.
+- **Architecture boundary:** Senior may compare a modular monolith with a service split for this order flow and document one architecture decision. A broader Clean Architecture, CQRS, microservices, and event-driven topology curriculum remains the later Architecture stage; do not add those patterns as automatic upgrades.
+- **Interview simulator:** ask scenario questions such as "HTTP or broker for notifications?", "What happens after a duplicate message?", "How does a failed consumer recover?", and "What evidence proves the order was processed once from the business perspective?" Require a clear explanation, a code/configuration or query example, and a real-world trade-off. Avoid answer-position patterns and verify each prompt against a matching lesson.
+- **Senior capstone:** extend the real local order flow with at least one reproducible failure, duplicate, concurrency, and recovery path; assert the HTTP contract and durable state in integration tests. GitHub Pages must label every substitute as a simulation and preserve the same visible decision and result contract. Do not present a static animation as proof of a broker, database, cloud service, or outage.
 
 ## Cross-cutting AI evolution
 
@@ -38,7 +54,24 @@ Before adding questions, compare each candidate against the existing Junior cata
 - Entity Framework Core: N+1 queries, `AsNoTracking`, eager vs lazy loading, migrations, and diagnosing slow database queries.
 - Real-world engineering: slow API diagnosis, nullable database values, SOLID application, business logic boundaries, and production-only incident debugging.
 
-These groups are curriculum candidates, not a commitment to exactly 25 questions. The review for this release found: boxing/unboxing and `IEnumerable` versus `IQueryable` belong to Junior and now have lesson evidence and interview questions; DI lifetimes, middleware, JWT/401/403, `AsNoTracking`, query shape, and HTTP integration are already covered in Middle lessons and questions. SQL Server-specific index taxonomy and second-highest-salary puzzles do not match this SQLite order flow. Slow production API diagnosis and incident debugging belong to Senior. Add a future prompt only when a corresponding lesson and observable example exist.
+These groups are curriculum candidates, not a commitment to exactly 25 questions. The review for this release found: boxing/unboxing and `IEnumerable` versus `IQueryable` belong to Junior and now have lesson evidence and interview questions; DI lifetimes, middleware, JWT/401/403, `AsNoTracking`, query shape, and HTTP integration are already covered in Middle lessons and questions. Junior now compares I/O-bound and CPU-bound work; Middle shows eager versus lazy loading as a design example; Senior explains `Span<T>`, `Memory<T>`, and LOH diagnosis without claiming that the local API uses large buffers or lazy-loading proxies. These additions do not yet have dedicated interview questions. SQL Server-specific index taxonomy and second-highest-salary puzzles do not match this SQLite order flow. Slow production API diagnosis and incident debugging belong to Senior. Add a future prompt only when a corresponding lesson and observable example exist.
+
+### Ten-question Senior interview coverage check
+
+This checklist maps a common interview prompt to the current portfolio evidence. A design example explains a trade-off; it does not claim that a runtime integration or production experiment exists.
+
+| Prompt | Current level and evidence | Boundary or later work |
+| --- | --- | --- |
+| Async/await and blocking `.Result`/`.Wait()` | Junior contrasts I/O and CPU work; Senior compares blocked and awaited request paths. | A production thread-pool incident is not reproduced. |
+| DI lifetimes and captive dependencies | Junior explains Transient/Scoped/Singleton; Middle tests the design cost of a Singleton holding a Scoped `DbContext`. | No additional framework is needed. |
+| Middleware order and custom logging | Junior traces the pipeline; Middle handles exceptions centrally; Senior shows a request-timing middleware design example and asks about order and sensitive data. | The timing middleware is not installed in the running API. |
+| Diagnose a slow API | Senior compares bounded signals, query/provider timing, and a baseline before choosing a fix. | No controlled production load run or measured speedup is claimed. |
+| EF Core N+1, tracking, and lazy loading | Middle compares eager/lazy/projection and command-count evidence; Junior introduces `AsNoTracking`. | Lazy-loading proxies are not configured in the local order schema. |
+| JWT, OAuth 2.0, roles, and policies | Middle compares role and claim policies; a distinct Senior operations route validates JWT and returns 401/403 in HTTP tests. | No OAuth 2.0 authorization flow or token issuer is hosted; the teaching order endpoint stays open. |
+| GC and memory leaks | Senior explains LOH allocation diagnosis, disposal, and an event-subscription retention example. | The allocation probe and leak are design examples; no heap profile of a real leak is claimed. |
+| Exceptions, logs, retries, and Polly | Middle covers safe exception responses; Senior compares privacy-safe logs, timeout/fallback, idempotent retry, and local Outbox recovery. | Polly and a remote circuit breaker are design options, not configured integrations. |
+| Monolith, microservices, and transports | Senior records a one-app ADR and compares direct REST, gRPC, and broker communication against local Outbox evidence. | No separate service, gRPC endpoint, or broker runs here. |
+| Clean Architecture, Repository, and CQRS | Middle and Senior demonstrate pragmatic ports and one architecture decision. | A systematic pattern comparison belongs to the later Architecture stage. |
 
 ## Reference material
 
@@ -62,8 +95,8 @@ The three owner-supplied references overlap, but they describe different destina
 | --- | --- | --- |
 | C#, OOP, LINQ, async/await, HTTP, middleware, basic authentication/authorization, EF Core foundations | Junior | Covered by the thirteen-module foundation. Boxing/unboxing and `IEnumerable` versus `IQueryable` interview prompts now have matching lesson examples. |
 | SOLID, dependency lifetimes, Strategy, safe refactoring, EF Core query shape, ProblemDetails, JWT policy authorization, integration testing, application boundaries | Middle | Covered by the ten-module maintainability stage and its capstone. |
-| JWT validation, claims, roles, policy-based authorization, and 401 versus 403 | Middle | Junior introduces middleware order and authentication versus authorization. Middle teaches bearer-token trust and `orders.write` through code examples and interview reasoning. The running API has no JWT authentication or 401/403 policy flow yet. |
-| SQL indexes, migrations, generated SQL, query plans, N+1 detection, and database-oriented diagnosis | Middle | The EF Core module teaches projection, tracking, a composite-index migration example, plan inspection, and transaction boundaries. The local database currently uses `EnsureCreated`; migration and index examples are not executed by startup. |
+| JWT validation, claims, roles, policy-based authorization, and 401 versus 403 | Middle / Senior | Junior introduces middleware order and authentication versus authorization. Middle teaches bearer-token trust and `orders.write` through code examples and interview reasoning. Senior implements a separate JWT-protected aggregate operations endpoint with the `orders.operations.read` scope and tests 401/403; the open order lab does not use JWT. |
+| SQL indexes, migrations, generated SQL, query plans, N+1 detection, and database-oriented diagnosis | Middle / Senior | The Middle EF Core module teaches projection, tracking, a composite-index migration example, plan inspection, and transaction boundaries. Senior work now executes EF Core migrations locally and preserves legacy orders; the lesson's illustrative index remains separate from the running schema. |
 | Caching, background services, performance diagnosis, and operational troubleshooting | Senior candidate | Teach these through measurable production behavior, not isolated API memorization. |
 | Docker, CI/CD, Azure, observability, security hardening, rate limits, resilience, messaging, and cost control | Senior | These belong to operating the solution under production constraints. |
 | Clean/vertical architecture, CQRS, microservices, event-driven and distributed systems | Architecture | Middle introduces pragmatic dependency boundaries; the later Architecture stage must compare system-level trade-offs without prescribing ceremony. |

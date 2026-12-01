@@ -58,6 +58,23 @@ public static class LearningContentCatalog
             return true;
         }
 
+        if (level?.Equals("senior", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            var definition = LearningLevelCatalog.Get("senior");
+            var modules = SeniorCurriculum.Modules
+                .Select(module => new LearningModuleContent(
+                    module.Slug,
+                    SeniorModuleMetadataCatalog.Get(module.Slug, language),
+                    SeniorLessonCatalog.Get(module.Slug, language)))
+                .ToArray();
+            content = new(
+                definition,
+                new("Ten modules test the same order flow under operational pressure.",
+                    "Diez módulos ponen a prueba el mismo flujo de órdenes bajo presión operativa."),
+                modules);
+            return true;
+        }
+
         content = null!;
         return false;
     }

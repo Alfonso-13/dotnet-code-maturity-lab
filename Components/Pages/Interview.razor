@@ -39,13 +39,13 @@
             <strong>@MiddleQuestionCount @T("questions", "preguntas")</strong>
             <a class="button button-primary" href="@AppRoutes.InterviewFor("middle")">@T("Open Middle test", "Abrir prueba Middle") →</a>
         </article>
-        <article class="interview-level-card dark">
+        <article class="interview-level-card dark available">
             <span class="interview-level-index">03</span>
-            <small>@T("Production · coming soon", "Producción · próximamente")</small>
+            <small>@T("Production · available", "Producción · disponible")</small>
             <h2>Senior</h2>
             <p>@T("Architecture, security, resilience, observability, concurrency, and cloud-scale trade-offs.", "Arquitectura, seguridad, resiliencia, observabilidad, concurrencia y decisiones de escala en nube.")</p>
-            <strong>@T("Test in preparation", "Prueba en preparación")</strong>
-            <a class="button button-secondary dark" href="@AppRoutes.InterviewFor("senior")">@T("View test status", "Ver estado de la prueba") →</a>
+            <strong>20 @T("questions", "preguntas")</strong>
+            <a class="button button-secondary dark" href="@AppRoutes.InterviewFor("senior")">@T("Open Senior test", "Abrir prueba Senior") →</a>
         </article>
     </section>
 }
