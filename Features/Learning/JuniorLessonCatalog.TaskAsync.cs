@@ -47,7 +47,7 @@ public static partial class JuniorLessonCatalog
 
                 if (order is null) return;
                 """),
-            "await suspende la continuación", "No bloquees una operación asíncrona con Result o Wait; propaga async y await hasta el límite.", "async all the way"),
+            "I/O espera; CPU calcula", "await libera el hilo durante I/O pendiente, pero no acelera cálculos de CPU. No bloquees con Result o Wait ni uses Task.Run por solicitud web como atajo de rendimiento.", "I/O → await | CPU → medir y acotar"),
         Step("ValueTask", "Task vs ValueTask", "Elegir la opción simple antes de optimizar asignaciones",
             Pane("OrderRepository.cs", "Task<T>", """
                 // Opción predeterminada: simple de consumir y combinar.
@@ -134,7 +134,7 @@ public static partial class JuniorLessonCatalog
                 Order? order = await repository
                     .GetAsync(orderId, cancellationToken);
                 """),
-            "Await keeps the asynchronous flow", ".Result and .Wait() block and can cause deadlocks; await resumes when the operation completes.", "start → await → resume"),
+            "I/O waits; CPU calculates", "await releases the thread during pending I/O but does not speed up CPU calculations. Avoid .Result and .Wait(), and do not use Task.Run per web request as a throughput shortcut.", "I/O → await | CPU → measure and bound"),
         Step("ValueTask", "Return type", "Use ValueTask only for measured hot paths",
             Pane("TaskExample.cs", "Task<T>", """
                 public Task<Order?> GetAsync(Guid id)

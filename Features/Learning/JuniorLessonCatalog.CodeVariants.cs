@@ -8,7 +8,8 @@ public static partial class JuniorLessonCatalog
     {
         "poo" => WithClassicVariant(lesson, 4, language, OopClassic(language)),
         "modelos-y-memoria" => WithClassicVariant(lesson, 4, language, ModelsClassic(language)),
-        "task-async-await" => WithClassicVariant(lesson, 4, language, AsyncClassic(language)),
+        "task-async-await" => WithAsyncWorkVariant(
+            WithClassicVariant(lesson, 4, language, AsyncClassic(language)), language),
         _ => lesson
     };
 
@@ -31,6 +32,37 @@ public static partial class JuniorLessonCatalog
                     step.Right)
             ],
             DefaultCodeVariantIndex = 1
+        };
+        return lesson with { Steps = steps };
+    }
+
+    private static ModuleLesson WithAsyncWorkVariant(ModuleLesson lesson, AppLanguage language)
+    {
+        var steps = lesson.Steps.ToArray();
+        var step = steps[2];
+        steps[2] = step with
+        {
+            CodeVariants =
+            [
+                new(
+                    Text(language, "I/O versus CPU", "I/O frente a CPU"),
+                    new(
+                        "IoBound.Example.cs",
+                        Text(language, "I/O WAIT · DESIGN EXAMPLE", "ESPERA I/O · EJEMPLO DE DISEÑO"),
+                        LocalizedCode(language,
+                            "I/O-bound: the database operation is pending.\n// await lets the request thread serve other work.",
+                            "I/O-bound: la operación de base está pendiente.\n// await libera el hilo de la solicitud mientras espera.",
+                            "Order? order = await repository.GetAsync(orderId, cancellationToken);")),
+                    new(
+                        "CpuBound.Example.cs",
+                        Text(language, "CPU WORK · DESIGN EXAMPLE", "TRABAJO CPU · EJEMPLO DE DISEÑO"),
+                        LocalizedCode(language,
+                            "CPU-bound: this calculation occupies a thread.\n// await does not speed it up; Task.Run per web request\n// only moves it to another pool thread.",
+                            "CPU-bound: el cálculo ocupa un hilo.\n// await no lo acelera; Task.Run por solicitud web\n// solo lo mueve a otro hilo del pool.",
+                            "decimal total = orders.Sum(order => order.Subtotal);"))),
+                new(Text(language, "Order API", "API de órdenes"), step.Left, step.Right)
+            ],
+            DefaultCodeVariantIndex = 0
         };
         return lesson with { Steps = steps };
     }

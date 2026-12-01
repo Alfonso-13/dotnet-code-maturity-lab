@@ -3,9 +3,13 @@ using DotnetCodeMaturityLab.Features.AI;
 using DotnetCodeMaturityLab.Features.Configuration;
 using DotnetCodeMaturityLab.Features.Localization;
 using DotnetCodeMaturityLab.Features.Orders;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,24 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton(SiteOptions.Default);
 builder.Services.AddScoped<AppLanguageState>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(OrderOperationsEndpoints.ReadPolicy,
+        policy => policy.RequireAuthenticatedUser()
+            .RequireClaim("scope", OrderOperationsEndpoints.ReadPolicy));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter(OrderOperationsEndpoints.RatePolicy, limiter =>
+    {
+        limiter.PermitLimit = 8;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.AutoReplenishment = true;
+    });
+});
+builder.Services.AddHealthChecks()
+    .AddCheck<OrderDatabaseHealthCheck>("orders-sqlite", tags: ["ready"]);
 var sqliteDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(sqliteDirectory);
 // Keep development keys beside the local database so the educational app does not
@@ -35,6 +57,13 @@ builder.Services.AddDbContextFactory<OrderDbContext>(options =>
     options.UseSqlite(sqliteConnectionBuilder.ConnectionString));
 builder.Services.AddScoped<IOrderStore, SqliteOrderStore>();
 builder.Services.AddScoped<CreateOrderService>();
+builder.Services.AddScoped<OrderIdempotencyService>();
+builder.Services.AddScoped<UpdateOrderQuantityService>();
+builder.Services.AddScoped<IOrderDeliverySink, SqliteOrderDeliverySink>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<OrderOutboxProcessor>();
+if (builder.Configuration.GetValue("OrderOutbox:WorkerEnabled", false))
+    builder.Services.AddHostedService<OrderOutboxWorker>();
 var aiProvider = builder.Configuration["AI:Provider"] ?? "Simulated";
 if (!aiProvider.Equals("Simulated", StringComparison.OrdinalIgnoreCase)
     && !aiProvider.Equals("Gemini", StringComparison.OrdinalIgnoreCase))
@@ -56,16 +85,14 @@ else
 builder.Services.AddSingleton(LabHostingProfile.Server with { HasRealAiProvider = realAi });
 builder.Services.AddScoped<IOrderLabTransport, ServerOrderLabTransport>();
 builder.Services.AddScoped<IMiddleLabEvidenceService, ServerMiddleLabEvidenceService>();
+builder.Services.AddScoped<ISeniorLabEvidenceService, ServerSeniorLabEvidenceService>();
 
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    // EnsureCreated keeps the local learning setup self-contained. A production service
-    // would use reviewed EF Core migrations instead of creating its schema at startup.
     var contextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<OrderDbContext>>();
-    await using var database = await contextFactory.CreateDbContextAsync();
-    await database.Database.EnsureCreatedAsync();
+    await OrderDatabaseInitializer.InitializeAsync(contextFactory);
 }
 
 // Configure the HTTP request pipeline.
@@ -82,10 +109,19 @@ if (app.Configuration.GetValue("HttpsRedirection:Enabled", !app.Environment.IsDe
     app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapOrderEndpoints();
+app.MapOrderOperations();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions {
+    Predicate = registration => registration.Tags.Contains("ready")
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

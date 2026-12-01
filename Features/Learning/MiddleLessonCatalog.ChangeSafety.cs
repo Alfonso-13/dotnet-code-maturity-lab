@@ -148,9 +148,9 @@ public static partial class MiddleLessonCatalog
                         item.Lines.Sum(line => line.Quantity * line.UnitPrice)))
                     .SingleAsync(token);
                 """),
-            "Load entities to change them; project data to read it", "Carga entidades para cambiarlas; proyecta datos para leerlos",
-            "A projection lets the database return only the columns and aggregate required by the use case.", "Una proyección permite que la base devuelva solo columnas y agregados requeridos por el caso.",
-            "command model ≠ read model", "modelo de comando ≠ modelo de lectura"),
+            "Choose loading from the use case", "Elige la carga según el caso de uso",
+            "Use eager loading when the relationship is known to be needed. Lazy loading can defer optional data, but requires configuration and can cause N+1. Project read-only summaries.", "Usa eager cuando sabes que necesitas la relación. Lazy puede diferir datos opcionales, pero requiere configuración y puede causar N+1. Proyecta resúmenes de lectura.",
+            "eager / lazy / projection", "eager / lazy / proyección"),
         Step(language, "Design", "Diseña", "Define one transaction boundary for the use case", "Define un límite transaccional para el caso de uso",
             Pane("OrderUnitOfWork.cs", T(language, "Atomic change", "Cambio atómico"), """
                 await using IDbContextTransaction transaction =

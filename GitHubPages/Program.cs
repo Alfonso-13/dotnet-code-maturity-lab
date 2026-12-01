@@ -19,5 +19,6 @@ builder.Services.AddSingleton<IAiOrderSuggestionService, SimulatedAiOrderSuggest
 builder.Services.AddSingleton(LabHostingProfile.GitHubPages);
 builder.Services.AddScoped<IOrderLabTransport, StaticOrderLabTransport>();
 builder.Services.AddScoped<IMiddleLabEvidenceService, StaticMiddleLabEvidenceService>();
+builder.Services.AddScoped<ISeniorLabEvidenceService, StaticSeniorLabEvidenceService>();
 
 await builder.Build().RunAsync();

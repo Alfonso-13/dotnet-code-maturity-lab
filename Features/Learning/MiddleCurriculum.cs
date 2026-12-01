@@ -146,7 +146,7 @@ public static class MiddleCurriculum
                 "Da forma a cada consulta según su caso y mide el SQL generado antes de agregar abstracciones o correcciones de rendimiento."),
             Perspectives(
                 Text("Trace DbContext tracking and the SQL produced by an order query.", "Sigue el tracking de DbContext y el SQL producido por una consulta de órdenes."),
-                Text("Compare entities, projections, eager loading, and explicit loading.", "Compara entidades, proyecciones, carga eager y carga explícita."),
+                Text("Compare eager and lazy loading with projection; identify when lazy loading causes N+1.", "Compara carga eager y lazy con proyección; identifica cuándo lazy provoca N+1."),
                 Text("Define aggregate persistence and transaction boundaries.", "Define límites de persistencia y transacción del agregado."),
                 Text("Verify queries against SQLite and inspect command counts.", "Comprueba consultas contra SQLite e inspecciona la cantidad de comandos."),
                 Text("Persist an order with related data without an N+1 query.", "Persiste una orden con datos relacionados sin una consulta N+1.")),

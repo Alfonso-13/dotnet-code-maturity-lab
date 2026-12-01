@@ -6,9 +6,17 @@
         <div>
             <span class="code-language">C#</span>
             <strong>@FileName</strong>
+            @if (IsBadPractice)
+            {
+                <span class="code-quality-label code-quality-bad">@T("Bad practice", "Mala práctica")</span>
+            }
+            else if (IsGoodPractice)
+            {
+                <span class="code-quality-label code-quality-good">@T("Valid approach", "Enfoque válido")</span>
+            }
             @if (!string.IsNullOrWhiteSpace(Label))
             {
-                <span class="code-window-label">@Label</span>
+                <span class="code-window-label" title="@Label">@Label</span>
             }
         </div>
         <button type="button" class="code-copy-icon" @onclick="CopyCode" aria-label="@(Copied ? $"{T("Code copied from", "Código copiado de")} {FileName}" : $"{T("Copy code from", "Copiar código de")} {FileName}")" title="@(Copied ? T("Code copied", "Código copiado") : T("Copy code", "Copiar código"))">
@@ -34,6 +42,11 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool Copied { get; set; }
+    private bool IsBadPractice => HasCssClass("bad-practice");
+    private bool IsGoodPractice => HasCssClass("good-practice");
+
+    private bool HasCssClass(string className) =>
+        CssClass?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(className, StringComparer.Ordinal) == true;
 
     protected override void OnParametersSet() => Copied = false;
 

@@ -50,6 +50,20 @@ public static class InterviewContentCatalog
             return true;
         }
 
+        if (level?.Equals("senior", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            content = new(
+                LearningLevelCatalog.Get("senior"),
+                new("Defend an order API under real operational pressure.",
+                    "Defiende una API de órdenes bajo presión operativa real."),
+                new("Twenty scenarios examine duplicates, concurrency, failure recovery, security, scale, and optional AI.",
+                    "Veinte escenarios examinan duplicados, concurrencia, recuperación, seguridad, escala e IA opcional."),
+                new("Two decisions for each Senior module", "Dos decisiones por módulo Senior"),
+                new("Strong Senior operational reasoning", "Razonamiento operativo Senior sólido"),
+                SeniorInterviewCatalog.Get(language));
+            return true;
+        }
+
         content = null!;
         return false;
     }

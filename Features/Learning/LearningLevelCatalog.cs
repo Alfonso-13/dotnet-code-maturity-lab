@@ -93,17 +93,18 @@ public static class LearningLevelCatalog
                 "Withstand duplicates, concurrency, external failures, and Azure growth.",
                 "Resiste duplicados, concurrencia, fallos externos y crecimiento en Azure."),
             "operate-under-pressure",
-            false,
+            true,
             [
                 Module("Idempotency", "Idempotencia", "↺", "idempotencia"),
                 Module("Concurrency and consistency", "Concurrencia y consistencia", "≋", "concurrencia"),
+                Module("Observability", "Observabilidad", "◉", "observabilidad"),
+                Module("Runtime and performance", "Runtime y rendimiento", "◷", "runtime-rendimiento"),
                 Module("Resilience", "Resiliencia", "⚡", "resiliencia"),
                 Module("Messaging and Outbox", "Mensajería y Outbox", "⇢", "mensajeria-outbox"),
-                Module("Observability", "Observabilidad", "◉", "observabilidad"),
                 Module("API security", "Seguridad de API", "◆", "seguridad-api"),
                 Module("Architecture decisions", "Decisiones de arquitectura", "⌁", "decisiones-arquitectura"),
-                Module("Azure and scalability", "Azure y escalabilidad", "☁", "azure-escalabilidad")
-                // TODO(AI-Senior): Add the bilingual AI integration module with the Senior learning path.
+                Module("Azure and scalability", "Azure y escalabilidad", "☁", "azure-escalabilidad"),
+                Module("AI operations", "Operación de IA", "✦", "ia-operacion")
             ])
     ];
 

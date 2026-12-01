@@ -32,7 +32,7 @@ public sealed class CreateOrderService(IOrderStore store)
         return CreateOrderResult.Success(order);
     }
 
-    private static Dictionary<string, string[]> Validate(CreateOrderRequest request, AppLanguage language)
+    internal static Dictionary<string, string[]> Validate(CreateOrderRequest request, AppLanguage language)
     {
         var errors = new Dictionary<string, string[]>();
 

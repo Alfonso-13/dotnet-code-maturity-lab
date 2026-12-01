@@ -52,12 +52,14 @@ public static class AppRoutes
             {
                 ["idempotencia"] = "idempotency",
                 ["concurrencia"] = "concurrency-and-consistency",
+                ["observabilidad"] = "observability",
+                ["runtime-rendimiento"] = "runtime-and-performance",
                 ["resiliencia"] = "resilience",
                 ["mensajeria-outbox"] = "messaging-and-outbox",
-                ["observabilidad"] = "observability",
                 ["seguridad-api"] = "api-security",
                 ["decisiones-arquitectura"] = "architecture-decisions",
-                ["azure-escalabilidad"] = "azure-and-scalability"
+                ["azure-escalabilidad"] = "azure-and-scalability",
+                ["ia-operacion"] = "ai-operations"
             }
         };
 

@@ -32,7 +32,7 @@ public sealed class LearningStandardizationContractTests
     {
         var available = LearningLevelCatalog.Levels.Where(level => level.IsAvailable).ToArray();
 
-        Assert.Equal(["junior", "middle"], available.Select(level => level.Key));
+        Assert.Equal(["junior", "middle", "senior"], available.Select(level => level.Key));
         foreach (var level in available)
         {
             Assert.True(LearningContentCatalog.TryGet(level.Key, AppLanguage.English, out var learning));
