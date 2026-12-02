@@ -35,7 +35,7 @@ La aplicación local ejecuta ASP.NET Core, EF Core y SQLite. La demo pública de
 
 [Open the .NET Code Maturity Lab](https://alfonso-13.github.io/dotnet-code-maturity-lab/)
 
-The GitHub Pages build from this branch lets reviewers explore all three learning paths, interview simulators, history and ecosystem guides, and laboratory flows without credentials or a server process. The linked public site reflects the last deployment from `main`; this branch has not been published yet.
+The GitHub Pages deployment from `main` lets reviewers explore all three learning paths, interview simulators, history and ecosystem guides, and laboratory flows without credentials or a server process. Pages serves an explicitly labeled browser-only simulation; the local profile runs the real HTTP and SQLite exercises.
 
 | Profile | Runtime | Persistence | Intended use |
 | --- | --- | --- | --- |

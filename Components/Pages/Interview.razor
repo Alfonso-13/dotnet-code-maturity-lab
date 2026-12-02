@@ -59,6 +59,7 @@ else if (IsInterviewAvailable)
                 <span class="eyebrow">@T("Interview simulator", "Simulador de entrevista")</span>
                 <h1>@InterviewContent.HeroTitle.Get(Language.Current)</h1>
                 <p>@InterviewContent.HeroDescription.Get(Language.Current)</p>
+                <button type="button" class="button button-primary interview-mobile-start" @onclick="Start">@T("Start interview", "Iniciar entrevista") →</button>
             </div>
             <aside>
                 <span>@T("Format", "Formato")</span>
@@ -77,7 +78,7 @@ else if (IsInterviewAvailable)
                     <li>@T("The defense section shows what a complete spoken answer should cover.", "La sección de defensa muestra qué debe cubrir una respuesta oral completa.")</li>
                     <li>@T("Nothing is sent to a server; the attempt remains in this session.", "Nada se envía a un servidor; el intento permanece en esta sesión.")</li>
                 </ul>
-                <button type="button" class="button button-primary" @onclick="Start">@T("Start interview", "Iniciar entrevista") →</button>
+                <button type="button" class="button button-primary interview-card-start" @onclick="Start">@T("Start interview", "Iniciar entrevista") →</button>
             </div>
         </section>
     }
