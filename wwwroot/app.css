@@ -4058,6 +4058,48 @@ body:has(.interview-session-shell) .main-content {
     font-weight: 800;
 }
 
+.interview-mobile-start { display: none; }
+
+/* The lesson stage must shrink with the tablet viewport; code panes keep
+   their own scrolling instead of making the whole lesson wider. */
+.learning-course-player .course-stage { grid-template-columns: minmax(0, 1fr); }
+
+/* At tablet widths the permanent site sidebar leaves too little room for a
+   second interview column. Keep the question index visible above the answer. */
+@media (min-width: 761px) and (max-width: 1000px) {
+    .interview-session-shell { grid-template-columns: minmax(0, 1fr); }
+    .interview-question-index { grid-template-rows: auto auto auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .interview-question-index > header { display: flex; align-items: center; gap: .75rem; padding: .5rem .85rem; }
+    .interview-question-index .course-back { margin: 0 auto 0 0; }
+    .interview-question-index h2 { margin: 0; font-size: 1.05rem; }
+    .interview-question-index p { font-size: .6rem; }
+    .interview-question-index > ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .25rem; padding: .45rem .65rem; overflow: visible; }
+    .interview-question-index li { position: relative; display: grid; grid-template-columns: 1fr; place-items: center; min-height: 32px; padding: .25rem; border: 1px solid var(--line); }
+    .interview-question-index li.current { border-color: var(--accent); }
+    .interview-question-label { display: none; }
+    .interview-question-state { position: absolute; top: 1px; right: 3px; font-size: .5rem; }
+    .interview-question-index > footer { padding: .45rem .85rem; }
+    .interview-option-explanation > span { overflow-wrap: break-word; }
+    .maturity-level-selector { grid-template-columns: 1fr; }
+    .maturity-level-card { grid-template-columns: 58px minmax(0, 1fr) minmax(110px, 38%); grid-template-rows: auto; min-height: 82px; padding: .6rem .8rem; }
+    .maturity-level-badge { width: 58px; height: 58px; }
+    .maturity-level-progress { grid-column: 3; grid-row: 1; }
+    .learning-course-player .course-perspectives { gap: .25rem; padding: .5rem; }
+    .learning-course-player .course-perspectives button { flex: 1 1 0; min-width: 0; padding: .45rem .2rem; font-size: .58rem; }
+}
+
+@media (max-width: 760px) {
+    .maturity-level-selector { display: grid; grid-template-columns: minmax(0, 1fr); margin-right: 0; padding-right: 0; overflow: visible; }
+    .maturity-level-card { min-height: 92px; grid-template-columns: 58px minmax(0, 1fr); padding: .55rem .7rem; }
+    .maturity-level-badge { width: 58px; height: 58px; }
+    .maturity-level-progress { grid-column: 2; }
+    .learning-course-player .course-perspectives { scrollbar-width: thin; scrollbar-color: #aeb6bc transparent; }
+    .learning-course-player .course-perspectives::-webkit-scrollbar { display: block; height: 5px; }
+    .learning-course-player .course-perspectives::-webkit-scrollbar-thumb { background: #aeb6bc; border-radius: 5px; }
+    .interview-mobile-start { display: inline-flex; margin-top: 1rem; }
+    .interview-card-start { display: none; }
+}
+
 @media (max-width: 760px) {
     .pages-demo-notice { flex-direction: column; }
 }

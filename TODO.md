@@ -9,7 +9,7 @@ This file records future portfolio stages outside the available Junior, Middle, 
 - Senior now has ten bilingual modules, 50 perspectives per language, twenty interview decisions, and a capstone with real local HTTP/SQLite evidence or an explicitly labeled Pages simulation.
 - Preserve one shared UI and domain model; runtime capabilities must continue to be selected through configuration and dependency injection.
 
-Before publishing Senior, complete manual desktop, tablet, and portrait-mobile visual QA on the shared player, twenty-question interview, and capstone in both languages. Verify local HTTP/SQLite and Pages simulation in a browser; automated tests cannot prove responsive layout. Review the first real deployment before claiming its Pages status in README. No external broker, remote notification, live Azure resource, or production AI gateway is implemented.
+Senior is published on GitHub Pages. For each subsequent release, inspect desktop, tablet, and portrait-mobile layouts on the shared player, interview, and capstones in both languages. Verify local HTTP/SQLite and the labeled Pages simulation separately; automated tests cannot prove responsive layout. No external broker, remote notification, live Azure resource, or production AI gateway is implemented.
 
 ### Senior curriculum and interview acceptance criteria
 
