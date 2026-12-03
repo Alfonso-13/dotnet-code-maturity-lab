@@ -73,6 +73,32 @@ if (-not $index.Contains($defaultBase, [System.StringComparison]::Ordinal)) {
 }
 
 $index = $index.Replace($defaultBase, $pagesBase)
+
+# Read the ordered CSS links from the static host so every split stylesheet
+# receives its own cache version without maintaining a second file list here.
+$stylesheetAssets = @([regex]::Matches($index, '<link rel="stylesheet" href="(?<path>[^"?]+\.css)"') |
+    ForEach-Object { $_.Groups['path'].Value })
+if ($stylesheetAssets.Count -eq 0) {
+    throw "index.html no contiene hojas de estilo para publicar."
+}
+
+# Query versions change only when an asset's contents change. GitHub Pages and
+# browsers can then cache stable files without serving stale styles after a deploy.
+foreach ($assetName in ($stylesheetAssets + @("intro.js", "sync-page-title.js"))) {
+    $assetPath = Join-Path $webRoot $assetName
+    if (-not (Test-Path -LiteralPath $assetPath -PathType Leaf)) {
+        throw "El artefacto no contiene el recurso esperado: $assetName"
+    }
+
+    $assetHash = (Get-FileHash -LiteralPath $assetPath -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+    $assetReference = '"{0}"' -f $assetName
+    if (-not $index.Contains($assetReference, [System.StringComparison]::Ordinal)) {
+        throw "index.html no referencia el recurso esperado: $assetName"
+    }
+
+    $index = $index.Replace($assetReference, ('"{0}?v={1}"' -f $assetName, $assetHash))
+}
+
 Set-Content -LiteralPath $indexPath -Value $index -NoNewline
 
 # Search engines and link unfurlers do not execute Blazor. The published HTML must

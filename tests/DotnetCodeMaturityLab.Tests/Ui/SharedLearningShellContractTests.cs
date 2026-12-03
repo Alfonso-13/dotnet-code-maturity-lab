@@ -9,7 +9,7 @@ public sealed class SharedLearningShellContractTests
     public void CoursePlayerUsesNeutralStructuralSelectors()
     {
         var component = File.ReadAllText(Path.Combine(RepositoryRoot, "Components", "Pages", "Learning.razor"));
-        var css = File.ReadAllText(Path.Combine(RepositoryRoot, "wwwroot", "app.css"));
+        var css = File.ReadAllText(Path.Combine(RepositoryRoot, "wwwroot", "styles", "learning-player.css"));
 
         Assert.Contains("learning-module-shell learning-course-player", component);
         Assert.Contains(".learning-module-shell", css);
@@ -34,7 +34,7 @@ public sealed class SharedLearningShellContractTests
     public void ReviewConfirmationAnimatesPersistsAndAdvancesInOneAction()
     {
         var component = File.ReadAllText(Path.Combine(RepositoryRoot, "Components", "Pages", "Learning.razor"));
-        var css = File.ReadAllText(Path.Combine(RepositoryRoot, "wwwroot", "app.css"));
+        var css = File.ReadAllText(Path.Combine(RepositoryRoot, "wwwroot", "styles", "learning-player.css"));
 
         Assert.Contains("ConfirmReviewAndAdvance", component);
         Assert.Contains("await PersistProgress()", component);

@@ -1,8 +1,106 @@
 @page "/glosario"
 @page "/glossary"
-@inject NavigationManager Navigation
+@using DotnetCodeMaturityLab.Features.Glossary
+@inject IJSRuntime JS
+@inherits LocalizedComponentBase
+
+<PageTitle>@T(".NET glossary", "Glosario .NET") | .NET Code Maturity Lab</PageTitle>
+
+<section class="glossary-page">
+    <header class="glossary-header">
+        <span class="eyebrow">@T("Connected to the lessons", "Conectado con las lecciones")</span>
+        <h1 class="page-title page-title--overview">@T("A practical .NET glossary.", "Un glosario práctico de .NET.")</h1>
+        <p>@T("Short definitions and examples from the order flow. Open the linked lesson to see the code and the decision behind each term.", "Definiciones breves y ejemplos del flujo de órdenes. Abre la lección vinculada para ver el código y la decisión detrás de cada término.")</p>
+    </header>
+
+    <div class="glossary-controls">
+        <label class="glossary-search">
+            <span>@T("Search concepts", "Buscar conceptos")</span>
+            <input type="search" @bind="Query" @bind:event="oninput" placeholder="@T("Try AAA, SOLID, JWT…", "Prueba AAA, SOLID, JWT…")" />
+        </label>
+        <div class="glossary-control-actions">
+            <div class="glossary-filters" role="group" aria-label="@T("Filter by level", "Filtrar por nivel")">
+                @foreach (var level in Levels)
+                {
+                    <button type="button" class="@(LevelFilter == level ? "active" : null)" aria-pressed="@(LevelFilter == level ? "true" : "false")" @onclick="() => LevelFilter = level">@(level == "all" ? T("All", "Todos") : LevelLabel(level))</button>
+                }
+            </div>
+            <div class="glossary-view-switch" role="group" aria-label="@T("View concepts as", "Ver conceptos como")">
+                <button type="button" class="@(ViewMode == "grid" ? "active" : null)" aria-pressed="@(ViewMode == "grid" ? "true" : "false")" @onclick="ShowGridAsync">@T("Grid", "Cuadrícula")</button>
+                <button type="button" class="@(ViewMode == "list" ? "active" : null)" aria-pressed="@(ViewMode == "list" ? "true" : "false")" @onclick="ShowListAsync">@T("List", "Lista")</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="glossary-count" role="status">@FilteredTerms.Count @T("concepts", "conceptos")</p>
+    @if (FilteredTerms.Count == 0)
+    {
+        <p class="glossary-empty">@T("No matching concept. Try another word or level.", "No hay conceptos coincidentes. Prueba otra palabra o nivel.")</p>
+    }
+    else
+    {
+        <div class="glossary-grid @(ViewMode == "list" ? "glossary-list" : null)">
+            @foreach (var term in FilteredTerms)
+            {
+                <article class="glossary-card">
+                    <div class="glossary-card-heading">
+                        <span class="glossary-level @term.Level">@LevelLabel(term.Level)</span>
+                        <a href="@term.LessonRoute" aria-label="@T($"Review the {term.Name} lesson", $"Revisar la lección de {term.Name}")">
+                            <span class="glossary-grid-link">@T("Explore the lesson", "Explorar la lección")</span>
+                            <span class="glossary-list-link">@T("Review", "Revisar")</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                    <h2>@term.Name</h2>
+                    <strong>@term.Expansion.Get(Language.Current)</strong>
+                    <p>@term.Definition.Get(Language.Current)</p>
+                    <div class="glossary-example"><span>@T("In this project", "En este proyecto")</span><p>@term.OrderExample.Get(Language.Current)</p></div>
+                </article>
+            }
+        </div>
+    }
+</section>
 
 @code {
-    protected override void OnInitialized() =>
-        Navigation.NavigateTo(AppRoutes.ComingSoon("glossary"), replace: true);
+    private const string ViewStorageKey = "dotnet-code-maturity-glossary-view";
+    private static readonly string[] Levels = ["all", "junior", "middle", "senior"];
+    private string Query { get; set; } = string.Empty;
+    private string LevelFilter { get; set; } = "all";
+    private string ViewMode { get; set; } = "grid";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var savedMode = await JS.InvokeAsync<string?>("localStorage.getItem", ViewStorageKey);
+        if (savedMode is "grid" or "list")
+        {
+            ViewMode = savedMode;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SetViewModeAsync(string mode)
+    {
+        ViewMode = mode;
+        await JS.InvokeVoidAsync("localStorage.setItem", ViewStorageKey, mode);
+    }
+
+    private Task ShowGridAsync() => SetViewModeAsync("grid");
+    private Task ShowListAsync() => SetViewModeAsync("list");
+
+    private List<GlossaryTerm> FilteredTerms => GlossaryCatalog.Terms
+        .Where(term => LevelFilter == "all" || term.Level == LevelFilter)
+        .Where(term => string.IsNullOrWhiteSpace(Query)
+            || new[] { term.Name, term.Expansion.Get(Language.Current), term.Definition.Get(Language.Current), term.OrderExample.Get(Language.Current) }
+                .Any(value => value.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+
+    private static string LevelLabel(string level) => level switch
+    {
+        "junior" => "Junior",
+        "middle" => "Middle",
+        "senior" => "Senior",
+        _ => level
+    };
 }

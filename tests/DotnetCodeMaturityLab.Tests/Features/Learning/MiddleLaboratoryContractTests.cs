@@ -68,7 +68,8 @@ public sealed class MiddleLaboratoryContractTests
     public void ResponsiveStyles_StackMiddleEvidenceAndSharedCodeComparisons()
     {
         var root = FindRepositoryRoot();
-        var styles = File.ReadAllText(Path.Combine(root, "wwwroot", "app.css"));
+        var styles = File.ReadAllText(Path.Combine(root, "wwwroot", "styles", "shared-learning.css"))
+            + File.ReadAllText(Path.Combine(root, "wwwroot", "styles", "learning-player.css"));
 
         Assert.Contains(".middle-decision-grid { grid-template-columns: 1fr; }", styles, StringComparison.Ordinal);
         Assert.Contains(".lesson-dual-code, .final-code-review { grid-template-columns: 1fr; height: auto; }", styles, StringComparison.Ordinal);

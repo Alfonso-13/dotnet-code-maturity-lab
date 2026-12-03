@@ -13,6 +13,7 @@ public sealed class ApplicationRouteTests
             AppRoutes.Labs,
             AppRoutes.DotNetHistory,
             AppRoutes.DotNetEcosystem,
+            AppRoutes.Glossary,
             AppRoutes.Interview,
             AppRoutes.InterviewFor("junior"),
             AppRoutes.Lab("junior"),

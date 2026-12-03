@@ -8,7 +8,7 @@
 <section class="maintenance-page">
     <div class="maintenance-copy">
         <span class="eyebrow">@T("Content in progress", "Contenido en proceso")</span>
-        <h1>@Content.Title @T("is not available yet.", "todavía no está disponible.")</h1>
+        <h1 class="page-title page-title--overview">@Content.Title @T("is not available yet.", "todavía no está disponible.")</h1>
         <p>@Content.Description</p>
 
         <div class="maintenance-status" aria-label="@T("Content status", "Estado del contenido")">
@@ -43,13 +43,19 @@
             return;
         }
 
+        if (Section.Equals("glossary", StringComparison.OrdinalIgnoreCase)
+            || Section.Equals("glosario", StringComparison.OrdinalIgnoreCase))
+        {
+            Navigation.NavigateTo(AppRoutes.Glossary, replace: true);
+            return;
+        }
+
     }
 
     private MaintenanceContent Content => Section.ToLowerInvariant() switch
     {
         "architecture" or "arquitectura" => new("04", T("Architecture", "Arquitectura"), T("This section will explain boundaries, layers, dependencies, and solution decisions after the Junior and Middle foundations are complete.", "Aquí se explicarán límites, capas, dependencias y decisiones de solución después de completar la base Junior y Middle.")),
         "azure" => new("05", T("Azure and scale", "Azure y escala"), T("This section will visualize Microsoft Azure resources, costs, vertical, horizontal, and automatic scaling, together with their real limits.", "Aquí se visualizarán recursos de Microsoft Azure, costos, escalamiento vertical, horizontal y automático, junto con sus límites reales.")),
-        "glossary" or "glosario" => new("06", T("Glossary", "Glosario"), T("Definitions will be published as each concept gains a verifiable laboratory example.", "Las definiciones se publicarán conforme cada concepto tenga un ejemplo verificable dentro del laboratorio.")),
         "solid" => new("S", T("SOLID example", "Ejemplo SOLID"), T("SOLID will be developed at the Middle level, where the problem, refactoring, and consequences of each decision can be shown.", "SOLID se desarrollará en el nivel Middle, donde podremos mostrar el problema, la refactorización y las consecuencias de cada decisión.")),
         _ => new("…", T("This section", "Esta sección"), T("We are defining the content and demonstration before publishing it.", "Estamos definiendo el contenido y su demostración antes de publicarlo."))
     };

@@ -5,7 +5,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <title>@SiteSeo.Title</title>
     <meta name="description" content="@SiteSeo.Description" />
     <meta name="author" content="@SiteSeo.Author" />
     <meta name="application-name" content="@SiteSeo.SiteName" />
@@ -29,7 +28,7 @@
     <meta name="twitter:image" content="@SiteSeo.SocialImageUrl" />
     <meta name="twitter:image:alt" content="@SiteSeo.SocialImageAlt" />
     <meta name="theme-color" content="@SiteSeo.ThemeColor" />
-    <link rel="icon" type="image/png" href="images/dotnet-code-maturity-lab-icon.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="images/lab-favicon-48.png" />
     <link rel="apple-touch-icon" href="images/dotnet-code-maturity-lab-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <script type="application/ld+json">
@@ -56,9 +55,20 @@
     </script>
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/roadmap.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/shared-learning.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/home.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/learning-player.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/history.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/ecosystem.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/laboratories.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/interview.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/interview-responsive.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/glossary.css"]" />
+    <link rel="stylesheet" href="@Assets["styles/motion.css"]" />
     <link rel="stylesheet" href="@Assets["DotnetCodeMaturityLab.styles.css"]" />
     <ImportMap />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 
 <body>

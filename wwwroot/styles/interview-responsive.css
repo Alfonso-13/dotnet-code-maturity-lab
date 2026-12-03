@@ -1,0 +1,295 @@
+@media (max-width: 1100px) {
+    .interview-hero {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    .interview-hero aside {
+        width: 100%;
+    }
+
+    .interview-level-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .interview-level-card {
+        min-height: 0;
+    }
+
+    .interview-session-shell {
+        grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .interview-page {
+        width: 100%;
+        max-width: 100%;
+        padding: 2rem 0 4rem;
+        overflow-x: clip;
+    }
+
+    .interview-page.interview-session-active {
+        height: auto;
+        padding: 0;
+    }
+
+    body:has(.interview-intro-active) {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body:has(.interview-intro-active) .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    body:has(.interview-intro-active) .main-content {
+        height: auto;
+        padding: 1rem;
+        overflow: visible;
+    }
+
+    .interview-page.interview-intro-active {
+        display: block;
+        height: auto;
+    }
+
+    .interview-intro-active .interview-start-card {
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    body:has(.interview-session-shell) {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body:has(.interview-session-shell) .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    body:has(.interview-session-shell) .main-content {
+        height: auto;
+        padding: .8rem;
+        overflow: visible;
+    }
+
+    .interview-session-shell {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        overflow: visible;
+    }
+
+    .interview-question-index {
+        grid-template-rows: auto auto auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .interview-question-index > header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: .2rem 1rem;
+        padding: .85rem;
+    }
+
+    .interview-question-index .course-back {
+        grid-column: 1 / -1;
+        margin-bottom: .45rem;
+    }
+
+    .interview-question-index .eyebrow,
+    .interview-question-index h2 {
+        grid-column: 1;
+    }
+
+    .interview-question-index h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .interview-question-index p {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+        align-self: center;
+        text-align: right;
+    }
+
+    .interview-question-index > ol {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: .3rem;
+        padding: .55rem .7rem;
+        overflow: visible;
+    }
+
+    .interview-question-index li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr;
+        place-items: center;
+        gap: 0;
+        min-height: 34px;
+        padding: .35rem .15rem;
+        border: 1px solid var(--line);
+        border-left-width: 1px;
+    }
+
+    .interview-question-index li.current {
+        border-color: var(--accent);
+    }
+
+    .interview-question-label {
+        display: none;
+    }
+
+    .interview-question-state {
+        position: absolute;
+        top: 1px;
+        right: 3px;
+        font-size: var(--text-xs);
+    }
+
+    .interview-question-index > footer {
+        padding: .6rem .85rem;
+    }
+
+    .interview-question-stage {
+        display: block;
+        overflow: visible;
+    }
+
+    .interview-question-card {
+        padding: 1rem;
+        overflow: visible;
+    }
+
+    .interview-hero,
+    .interview-start-card {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .interview-level-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .interview-level-card {
+        min-height: 0;
+    }
+
+
+    .interview-number {
+        font-size: 4rem;
+    }
+
+    .interview-question-card > header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .interview-session-toolbar {
+        align-items: center;
+        flex-direction: row;
+        gap: 1rem;
+        padding: .65rem .8rem;
+        font-size: var(--text-xs);
+    }
+
+    .interview-progress {
+        padding: .85rem;
+    }
+
+    .interview-progress-summary {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .interview-progress-count {
+        min-width: 70px;
+    }
+
+    .interview-progress-count strong {
+        font-size: 2.1rem;
+    }
+
+    .interview-progress-score {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        grid-template-columns: auto auto;
+        justify-content: end;
+        align-items: baseline;
+        gap: .4rem;
+    }
+
+    .interview-progress-steps {
+        gap: .2rem;
+        margin-top: 0;
+        padding: .5rem .8rem .65rem;
+    }
+
+    .interview-options button {
+        grid-template-columns: 36px minmax(0, 1fr);
+        padding: .75rem;
+    }
+
+    .interview-options button > span:first-child {
+        width: 36px;
+        height: 36px;
+    }
+
+    .interview-options button.has-explanation {
+        grid-template-columns: 36px minmax(0, 1fr);
+    }
+
+    .interview-option-explanation {
+        grid-column: 1 / -1;
+    }
+
+    .interview-defense {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .interview-next {
+        width: 100%;
+    }
+
+    .interview-question-card > h2 {
+        font-size: clamp(1.45rem, 7.5vw, 2rem);
+    }
+}
+
+.interview-mobile-start { display: none; }
+
+/* At tablet widths the permanent site sidebar leaves too little room for a
+   second interview column. Keep the question index visible above the answer. */
+@media (min-width: 761px) and (max-width: 1000px) {
+    .interview-session-shell { grid-template-columns: minmax(0, 1fr); }
+    .interview-question-index { grid-template-rows: auto auto auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .interview-question-index > header { display: flex; align-items: center; gap: .75rem; padding: .5rem .85rem; }
+    .interview-question-index .course-back { margin: 0 auto 0 0; }
+    .interview-question-index h2 { margin: 0; font-size: var(--text-base); }
+    .interview-question-index p { font-size: var(--text-xs); }
+    .interview-question-index > ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .25rem; padding: .45rem .65rem; overflow: visible; }
+    .interview-question-index li { position: relative; display: grid; grid-template-columns: 1fr; place-items: center; min-height: 32px; padding: .25rem; border: 1px solid var(--line); }
+    .interview-question-index li.current { border-color: var(--accent); }
+    .interview-question-label { display: none; }
+    .interview-question-state { position: absolute; top: 1px; right: 3px; font-size: var(--text-xs); }
+    .interview-question-index > footer { padding: .45rem .85rem; }
+    .interview-option-explanation > span { overflow-wrap: break-word; }
+}
+
+@media (max-width: 760px) {
+    .interview-mobile-start { display: inline-flex; margin-top: 1rem; }
+    .interview-card-start { display: none; }
+}
+@media (max-width: 800px) {
+    .interview-intro-active .interview-start-card { gap: .75rem; padding: 1rem; }
+    .interview-intro-active .interview-start-card ul { margin-bottom: .75rem; }
+}

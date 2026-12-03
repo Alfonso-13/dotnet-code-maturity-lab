@@ -50,7 +50,7 @@ public sealed class LearningPathAnimationContractTests
 
     private static string ReadAppCss()
     {
-        string path = Path.Combine(RepositoryRoot, "wwwroot", "app.css");
+        string path = Path.Combine(RepositoryRoot, "wwwroot", "styles", "home.css");
         return File.ReadAllText(path);
     }
 }

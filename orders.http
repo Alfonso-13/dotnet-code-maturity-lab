@@ -1,0 +1,59 @@
+# Start the real local host with start-local.cmd or start-local.ps1.
+# GitHub Pages does not run these endpoints; its laboratory is a labeled simulation.
+@baseUrl = http://localhost:5187
+@orderId = REPLACE_WITH_ID_FROM_LOCATION_HEADER
+
+### Liveness: 200 when the server is running
+GET {{baseUrl}}/health/live
+
+### Readiness: 200 when SQLite is available
+GET {{baseUrl}}/health/ready
+
+### Create: 201 Created with Location and revision 1
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Accept-Language: en
+
+{"productCode":"MONITOR-24","quantity":2,"unitPrice":3499.90}
+
+### Validation: 400 with field errors; no order saved
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Accept-Language: es
+
+{"productCode":"","quantity":0,"unitPrice":0}
+
+### Idempotency: first request returns 201
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Idempotency-Key: portfolio-order-example-1
+
+{"productCode":"KEYBOARD-1","quantity":1,"unitPrice":50}
+
+### Same key and payload: original 201, Idempotency-Replayed: true
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Idempotency-Key: portfolio-order-example-1
+
+{"productCode":"KEYBOARD-1","quantity":1,"unitPrice":50}
+
+### Same key, different payload: 409 ProblemDetails
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Accept-Language: es
+Idempotency-Key: portfolio-order-example-1
+
+{"productCode":"KEYBOARD-1","quantity":2,"unitPrice":50}
+
+### After copying an id from Location: read the persisted order
+GET {{baseUrl}}/api/orders/{{orderId}}
+
+### Current revision 1: 200 and revision 2; repeat with expectedRevision 1 for 409
+PATCH {{baseUrl}}/api/orders/{{orderId}}/quantity
+Content-Type: application/json
+Accept-Language: es
+
+{"quantity":3,"expectedRevision":1}
+
+### Protected Senior operation: 401 without a JWT; see DEV.md for local JWT setup
+GET {{baseUrl}}/api/operations/outbox

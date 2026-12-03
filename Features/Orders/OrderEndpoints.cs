@@ -42,10 +42,7 @@ public static class OrderEndpoints
     {
         // The localized teaching UI passes Accept-Language, while API callers that
         // omit it retain the existing English validation contract.
-        var language = httpContext.Request.Headers.AcceptLanguage.ToString()
-            .StartsWith("es", StringComparison.OrdinalIgnoreCase)
-            ? AppLanguage.Spanish
-            : AppLanguage.English;
+        var language = RequestLanguage(httpContext);
         var keyHeader = httpContext.Request.Headers["Idempotency-Key"];
         if (keyHeader.Count > 0)
         {
@@ -53,7 +50,7 @@ public static class OrderEndpoints
             if (keyHeader.Count != 1 || key.Length is < 1 or > 128 || key.Any(character => character is < '!' or > '~'))
                 return Results.ValidationProblem(new Dictionary<string, string[]>
                 {
-                    ["Idempotency-Key"] = ["Provide one printable ASCII key with 1 to 128 characters."]
+                    ["Idempotency-Key"] = [OrderApiText.InvalidIdempotencyKey.Get(language)]
                 });
 
             var errors = CreateOrderService.Validate(request, language);
@@ -63,8 +60,8 @@ public static class OrderEndpoints
             var outcome = await idempotency.CreateAsync(key, request, cancellationToken);
             if (outcome.Conflict)
                 return Results.Problem(
-                    title: "Idempotency key conflict",
-                    detail: "This key was already used for a different order request.",
+                    title: OrderApiText.IdempotencyConflictTitle.Get(language),
+                    detail: OrderApiText.IdempotencyConflictDetail.Get(language),
                     statusCode: StatusCodes.Status409Conflict);
 
             if (outcome.Replayed)
@@ -107,21 +104,28 @@ public static class OrderEndpoints
         Guid id,
         UpdateOrderQuantityRequest request,
         UpdateOrderQuantityService service,
+        HttpContext httpContext,
         CancellationToken cancellationToken)
     {
         var result = await service.UpdateAsync(id, request, cancellationToken);
+        var language = RequestLanguage(httpContext);
         return result.Status switch
         {
             UpdateOrderQuantityStatus.Updated => Results.Ok(CreateOrderResponse.FromOrder(result.Order!)),
             UpdateOrderQuantityStatus.NotFound => Results.NotFound(),
             UpdateOrderQuantityStatus.Invalid => Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                [nameof(request.Quantity)] = ["Provide a positive quantity and expected revision within the supported range."]
+                [nameof(request.Quantity)] = [OrderApiText.InvalidQuantityOrRevision.Get(language)]
             }),
             _ => Results.Problem(
-                title: "Order revision conflict",
-                detail: "Reload the order and decide whether to apply this change to its current revision.",
+                title: OrderApiText.RevisionConflictTitle.Get(language),
+                detail: OrderApiText.RevisionConflictDetail.Get(language),
                 statusCode: StatusCodes.Status409Conflict)
         };
     }
+
+    private static AppLanguage RequestLanguage(HttpContext context) =>
+        context.Request.Headers.AcceptLanguage.ToString().StartsWith("es", StringComparison.OrdinalIgnoreCase)
+            ? AppLanguage.Spanish
+            : AppLanguage.English;
 }
