@@ -62,5 +62,6 @@
         }
     });
 
-    window.setTimeout(finishIntro, 2700);
+    // Match the CSS curtain and leave a short fallback if animationend is unavailable.
+    window.setTimeout(finishIntro, 2100);
 })();

@@ -8,7 +8,7 @@
         <div>
             <a class="course-back" href="@AppRoutes.Labs">← @T("Laboratories", "Laboratorios")</a>
             <span class="eyebrow">@T("Junior laboratory · capstone", "Laboratorio Junior · integrador")</span>
-            <h1>@T("Create an order that protects its contract.", "Crea una orden que proteja su contrato.")</h1>
+            <h1 class="page-title page-title--task">@T("Create an order that protects its contract.", "Crea una orden que proteja su contrato.")</h1>
             <p>@(HostingProfile.IsStaticDemo
                 ? T("GitHub Pages simulation: apply the same order rules in browser memory and inspect a simulated HTTP response.", "Simulación de GitHub Pages: aplica las mismas reglas de órdenes en memoria del navegador e inspecciona una respuesta HTTP simulada.")
                 : T("Send a real HTTP request to the local API, persist through EF Core and SQLite, and inspect the response.", "Envía una solicitud HTTP real a la API local, persiste mediante EF Core y SQLite e inspecciona la respuesta."))</p>

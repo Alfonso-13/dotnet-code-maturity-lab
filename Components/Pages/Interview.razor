@@ -4,48 +4,43 @@
 @inject IJSRuntime JS
 @inherits LocalizedComponentBase
 
-<PageTitle>@T("Prepare for interview", "Prepárate para la entrevista") | .NET Code Maturity Lab</PageTitle>
+<PageTitle>@(IsInterviewAvailable ? T($"{InterviewContent.Definition.Label} interview", $"Entrevista {InterviewContent.Definition.Label}") : T("Prepare for interview", "Prepárate para la entrevista")) | .NET Code Maturity Lab</PageTitle>
 
 <div class="interview-page @InterviewPageClass">
 @if (string.IsNullOrWhiteSpace(Level))
 {
-    <header class="interview-hero interview-catalog-hero">
+    <header class="interview-hero interview-catalog-hero catalog-entrance-heading">
         <div>
             <span class="eyebrow">@T("Prepare for interview", "Prepárate para la entrevista")</span>
-            <h1>@T("Practice the decisions expected at each .NET level.", "Practica las decisiones esperadas en cada nivel .NET.")</h1>
+            <h1 class="page-title page-title--overview">@T("Practice the decisions expected at each .NET level.", "Practica las decisiones esperadas en cada nivel .NET.")</h1>
             <p>@T("Choose a level, answer its technical test, and use the follow-up evidence to practice defending your reasoning aloud.", "Elige un nivel, responde su prueba técnica y usa la evidencia de seguimiento para practicar cómo defender tu razonamiento en voz alta.")</p>
         </div>
-        <aside>
-            <span>@T("Interview practice", "Práctica de entrevista")</span>
-            <strong>3 @T("levels", "niveles")</strong>
-            <small>@T("One preparation space · progressive difficulty", "Un espacio de preparación · dificultad progresiva")</small>
-        </aside>
     </header>
 
-    <section class="interview-level-grid" aria-label="@T("Interview tests by level", "Pruebas de entrevista por nivel")">
+    <section class="interview-level-grid catalog-entrance-cards" aria-label="@T("Interview tests by level", "Pruebas de entrevista por nivel")">
         <article class="interview-level-card available">
-            <span class="interview-level-index">01</span>
-            <small>@T("Fundamentals · available", "Fundamentos · disponible")</small>
+            <div class="lab-level-icon"><img src="images/lab-junior.svg" alt="" /></div>
+            <small>@T("Fundamentals", "Fundamentos")</small>
             <h2>Junior</h2>
             <p>@T("C#, OOP, collections, async, testing, HTTP, persistence, ASP.NET Core, and safe LLM integration.", "C#, POO, colecciones, async, pruebas, HTTP, persistencia, ASP.NET Core e integración segura con LLM.")</p>
             <strong>@JuniorQuestionCount @T("questions", "preguntas")</strong>
             <a class="button button-primary" href="@AppRoutes.InterviewFor("junior")">@T("Open Junior test", "Abrir prueba Junior") →</a>
         </article>
         <article class="interview-level-card available">
-            <span class="interview-level-index">02</span>
-            <small>@T("Design · available", "Diseño · disponible")</small>
+            <div class="lab-level-icon"><img src="images/lab-middle.svg" alt="" /></div>
+            <small>@T("Design", "Diseño")</small>
             <h2>Middle</h2>
             <p>@T("SOLID, dependency injection, design patterns, refactoring, and integration boundaries.", "SOLID, inyección de dependencias, patrones de diseño, refactorización y fronteras de integración.")</p>
             <strong>@MiddleQuestionCount @T("questions", "preguntas")</strong>
             <a class="button button-primary" href="@AppRoutes.InterviewFor("middle")">@T("Open Middle test", "Abrir prueba Middle") →</a>
         </article>
         <article class="interview-level-card dark available">
-            <span class="interview-level-index">03</span>
-            <small>@T("Production · available", "Producción · disponible")</small>
+            <div class="lab-level-icon"><img src="images/lab-senior.svg" alt="" /></div>
+            <small>@T("Production", "Producción")</small>
             <h2>Senior</h2>
             <p>@T("Architecture, security, resilience, observability, concurrency, and cloud-scale trade-offs.", "Arquitectura, seguridad, resiliencia, observabilidad, concurrencia y decisiones de escala en nube.")</p>
             <strong>20 @T("questions", "preguntas")</strong>
-            <a class="button button-secondary dark" href="@AppRoutes.InterviewFor("senior")">@T("Open Senior test", "Abrir prueba Senior") →</a>
+            <a class="button button-primary" href="@AppRoutes.InterviewFor("senior")">@T("Open Senior test", "Abrir prueba Senior") →</a>
         </article>
     </section>
 }
@@ -57,7 +52,7 @@ else if (IsInterviewAvailable)
         <header class="interview-hero">
             <div>
                 <span class="eyebrow">@T("Interview simulator", "Simulador de entrevista")</span>
-                <h1>@InterviewContent.HeroTitle.Get(Language.Current)</h1>
+                <h1 class="page-title page-title--task">@InterviewContent.HeroTitle.Get(Language.Current)</h1>
                 <p>@InterviewContent.HeroDescription.Get(Language.Current)</p>
                 <button type="button" class="button button-primary interview-mobile-start" @onclick="Start">@T("Start interview", "Iniciar entrevista") →</button>
             </div>
@@ -189,7 +184,7 @@ else
     <section class="interview-coming-soon">
         <a class="course-back" href="@AppRoutes.Interview">← @T("All interview tests", "Todas las pruebas de entrevista")</a>
         <span class="eyebrow">@Level · @T("interview test", "prueba de entrevista")</span>
-        <h1>@T("This level's test is in preparation.", "La prueba de este nivel está en preparación.")</h1>
+        <h1 class="page-title page-title--overview">@T("This level's test is in preparation.", "La prueba de este nivel está en preparación.")</h1>
         <p>@T("Its questions will be published with the corresponding learning path so the expected answers match implemented and verifiable content.", "Sus preguntas se publicarán junto con la ruta de aprendizaje correspondiente para que las respuestas esperadas coincidan con contenido implementado y verificable.")</p>
         <a class="button button-primary" href="@AppRoutes.Interview">@T("Choose another level", "Elegir otro nivel") →</a>
     </section>

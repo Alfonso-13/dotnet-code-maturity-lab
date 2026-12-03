@@ -203,12 +203,17 @@ public sealed class OrderEndpointsTests
 
             using var accepted = await client.PatchAsJsonAsync(
                 $"/api/orders/{created.Id}/quantity", new UpdateOrderQuantityRequest(2, created.Revision));
-            using var stale = await client.PatchAsJsonAsync(
-                $"/api/orders/{created.Id}/quantity", new UpdateOrderQuantityRequest(3, created.Revision));
+            using var staleRequest = new HttpRequestMessage(HttpMethod.Patch, $"/api/orders/{created.Id}/quantity")
+            {
+                Content = JsonContent.Create(new UpdateOrderQuantityRequest(3, created.Revision))
+            };
+            staleRequest.Headers.AcceptLanguage.ParseAdd("es");
+            using var stale = await client.SendAsync(staleRequest);
             var persisted = await client.GetFromJsonAsync<CreateOrderResponse>($"/api/orders/{created.Id}");
 
             Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+            Assert.Contains("Conflicto de revisión de la orden", await stale.Content.ReadAsStringAsync());
             Assert.Equal(2, persisted!.Quantity);
             Assert.Equal(200m, persisted.Subtotal);
             Assert.Equal(2, persisted.Revision);
@@ -227,19 +232,20 @@ public sealed class OrderEndpointsTests
         try
         {
             using var client = factory.CreateClient();
-            async Task<HttpResponseMessage> SendAsync(int quantity)
+            async Task<HttpResponseMessage> SendAsync(int quantity, bool spanish = false)
             {
                 using var message = new HttpRequestMessage(HttpMethod.Post, "/api/orders")
                 {
                     Content = JsonContent.Create(new CreateOrderRequest("MONITOR-24", quantity, 100m))
                 };
                 message.Headers.Add("Idempotency-Key", "demo-retry-1");
+                if (spanish) message.Headers.AcceptLanguage.ParseAdd("es");
                 return await client.SendAsync(message);
             }
 
             using var first = await SendAsync(2);
             using var replay = await SendAsync(2);
-            using var conflict = await SendAsync(3);
+            using var conflict = await SendAsync(3, spanish: true);
             var firstOrder = await first.Content.ReadFromJsonAsync<CreateOrderResponse>();
             var replayedOrder = await replay.Content.ReadFromJsonAsync<CreateOrderResponse>();
             var all = await client.GetFromJsonAsync<CreateOrderResponse[]>("/api/orders");
@@ -249,6 +255,7 @@ public sealed class OrderEndpointsTests
             Assert.Equal("true", replay.Headers.GetValues("Idempotency-Replayed").Single());
             Assert.Equal(firstOrder!.Id, replayedOrder!.Id);
             Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+            Assert.Contains("Conflicto de llave de idempotencia", await conflict.Content.ReadAsStringAsync());
             Assert.Single(all!);
         }
         finally

@@ -2,6 +2,14 @@
 
 This file records future portfolio stages outside the available Junior, Middle, and Senior paths. Items remain proposals until their technical claims, package choices, and learning outcomes are validated against current primary documentation.
 
+## Deferred navigation sections
+
+The former standalone **Architecture** and **Azure and scale** sidebar links are hidden until each section has complete, verifiable content. Existing Middle and Senior lessons about architecture boundaries and Azure trade-offs remain available in their level paths. Keep legacy URLs compatible, but do not present placeholder pages as published features.
+
+- **Architecture stage:** define its own learning outcomes, interview evidence, and capstone after validating the reference roadmap below. Compare a modular monolith, service split, Clean Architecture, CQRS, and operational costs using the order flow instead of prescribing a pattern.
+- **Azure and scale guide:** publish only after a reproducible deployment or measured scenario can explain resource choice, scaling limits, cost, and failure behavior. Senior's current Azure lesson is a design comparison, not proof of a deployed workload.
+- **Measured Senior case:** capture a reproducible local workload, baseline, query or trace evidence, and a before/after decision. Clearly separate this from the GitHub Pages simulation and from any future hosted deployment.
+
 ## Completed levels and release checks
 
 - Middle expanded release completed: ten bilingual modules, 50 perspectives per language, fourteen interview decisions, one capstone laboratory, level-scoped progress, and shared responsive UI are registered and available.

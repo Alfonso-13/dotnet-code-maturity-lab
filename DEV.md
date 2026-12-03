@@ -136,6 +136,16 @@ English is the default language. `AppLanguageState` owns the current language an
 
 The browser stores the language under `dotnet-code-maturity-lab-language`. `wwwroot/lab-progress.js` also updates the document `lang` attribute. New visible copy must provide both languages and must not introduce a second language-specific route tree.
 
+## Page title scale
+
+Every screen has one semantic `h1` and selects a shared role from `wwwroot/app.css`: `page-title--overview` for Home, catalogs, roadmap, history, ecosystem, glossary, and empty states; `page-title--task` for laboratory and interview introductions; `page-title--workspace` for the lesson player. The three size tokens are defined in one place (`--title-overview`, `--title-task`, `--title-workspace`) with mobile and short-viewport values. Desktop maxima are 60, 48, and 38 px; mobile values at 390 px are 32, 28, and 24 px. Keep page-specific CSS for width, layout, and spacing, but do not add a separate H1 size override when introducing a new screen.
+
+## Stylesheet organization
+
+`wwwroot/app.css` owns tokens, typography, the application shell, shared navigation, and shared controls. Feature styles live in `wwwroot/styles/`: Home and its learning path in `home.css`; the maturity map in `roadmap.css`; the lesson workspace in `learning-player.css`; laboratory cards and evidence panels in `shared-learning.css`; the remaining pages in their named files. `motion.css` owns shared entry animations. Keep breakpoint rules beside their feature rules; `interview-responsive.css` is reserved for interview breakpoints. The server and GitHub Pages hosts load these files in the same documented cascade order; `StylesheetAssetContractTests` checks that order and every file's presence. Avoid creating page-specific H1 sizes or duplicating shared controls. When moving a CSS rule to `styles/`, update its relative `url(...)` paths to point back to `../images/`.
+
+The Pages publishing script reads stylesheet links from the static host and gives each file its own content hash query. When adding a stylesheet, add its link in both host documents and let the existing `wwwroot/styles/*.css` item include it in the static build.
+
 ## Learning content and progress
 
 - `LearningContracts` contains neutral records such as `LessonCodePane`, `LessonPerspective`, `ModuleLesson`, and `InterviewQuestion`. Shared rendering must depend on these contracts, never on types named after a seniority level.
@@ -231,6 +241,8 @@ The Senior-stage API exercises currently available in the local server are:
 GitHub Pages executes none of these HTTP/SQLite behaviors. Its Senior capstone uses browser memory and labels each result as a simulation. The server capstone calls the running API and reads SQLite state; its injected local delivery failure is scoped to the exercise. Neither profile claims a broker, remote notification, or Azure deployment.
 
 ## Automated verification
+
+The concise [verification matrix](docs/QA.md) maps HTTP and UI scenarios to tests, while [`orders.http`](orders.http) provides credential-free local requests. Keep their expected statuses aligned with endpoint and test changes. The public Pages laboratory demonstrates the same decisions in browser memory; it cannot validate the server's persistence or authorization.
 
 The test project covers Junior, Middle, and Senior catalogs: 33 lesson routes, 165 perspectives per language, 50 bilingual interview decisions, three laboratory contracts, code formatting and curriculum contracts, order rules, SQLite persistence, local migration, HTTP integration behavior, protected JWT operations, outbox recovery, AI output/fallback, cancellation, and Pages routing contracts. Middle JWT policy remains illustrative; the separate Senior operations endpoint enforces JWT and scope.
 

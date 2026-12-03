@@ -6,7 +6,7 @@
 <section class="hero page-section reveal-section">
     <div class="hero-copy">
         <span class="eyebrow">@T("Interactive laboratory · .NET 10", "Laboratorio interactivo · .NET 10")</span>
-        <h1>@T("Learn .NET through visual code and real decisions.", "Aprende .NET con código visual y decisiones reales.")</h1>
+        <h1 class="page-title page-title--overview">@T("Learn .NET through visual code and real decisions.", "Aprende .NET con código visual y decisiones reales.")</h1>
         <p class="lead">@T("Master .NET through visual comparisons, executable examples, and real engineering decisions. Progress from C# fundamentals to architecture, operations, and scalability.", "Domina .NET con comparaciones visuales, ejemplos ejecutables y decisiones reales. Avanza desde los fundamentos de C# hasta arquitectura, operación y escalabilidad.")</p>
         <div class="button-row">
             <a class="button button-primary" href="@AppRoutes.Roadmap">@T("Start learning", "Empezar a aprender") <span aria-hidden="true">→</span></a>
@@ -32,17 +32,21 @@
             <div><span class="stack-icon" aria-hidden="true">◆</span><strong>Senior</strong><small>@T("Operates in production", "Opera en producción")</small></div>
         </div>
     </div>
+    <a class="home-scroll-cue" href="#how-learning-works">
+        <span>@T("Scroll to explore", "Desliza para explorar")</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
+    </a>
 </section>
 
-<section class="page-section section-heading reveal-section">
+<section id="how-learning-works" class="page-section section-heading reveal-section">
     <div><span class="eyebrow">@T("Learn by observing and doing", "Aprende observando y haciendo")</span><h2>@T("See the problem. Compare options. Verify the decision.", "Ve el problema. Compara opciones. Comprueba la decisión.")</h2></div>
     <p>@T("Concepts are explained through code, visual walkthroughs, and short exercises so you understand when to apply each practice and how to defend it in an interview.", "Los conceptos se explican con código, recorridos visuales y ejercicios breves para que entiendas cuándo aplicar cada práctica y cómo defenderla en una entrevista.")</p>
 </section>
 
 <section class="feature-grid page-section reveal-section" aria-label="@T("How learning works in the laboratory", "Cómo se aprende en el laboratorio")">
-    <article class="feature-card feature-compare"><div class="feature-illustration"><img src="images/learning-compare.svg" alt="@T("Before-and-after code with risks and responsibilities highlighted", "Código antes y después con riesgos y responsabilidades señaladas")" /></div><h3>@T("Compare", "Compara")</h3><p>@T("Contrast fragile code with a clearer solution. Identify coupling, mixed responsibilities, and decisions that make change harder.", "Contrasta código frágil contra una solución más clara. Identifica acoplamiento, responsabilidades mezcladas y decisiones que dificultan el cambio.")</p><span class="text-link">@T("Before, after, and why", "Antes, después y por qué") →</span></article>
-    <article class="feature-card feature-experiment"><div class="feature-illustration"><img src="images/learning-experiment.svg" alt="@T("Test panel connected to an API request", "Panel de pruebas conectado con una petición a la API")" /></div><h3>@T("Experiment", "Experimenta")</h3><p>@T("Change data, run tests, and trigger controlled errors. Observe what happens in the service, API, and HTTP response.", "Cambia datos, ejecuta pruebas y provoca errores controlados. Observa qué ocurre en el servicio, la API y la respuesta HTTP.")</p><span class="text-link">@T("Tests and behavior", "Pruebas y comportamiento") →</span></article>
-    <article class="feature-card feature-decide"><div class="feature-illustration"><img src="images/learning-decide.svg" alt="@T("Decision flow with simple and scalable alternatives", "Flujo de decisiones con alternativas simples y escalables")" /></div><h3>@T("Decide", "Decide")</h3><p>@T("Relate each alternative to its cost, risk, and context. Learn when a simple solution is enough and when the design must scale.", "Relaciona cada alternativa con su costo, riesgo y contexto. Aprende cuándo una solución sencilla basta y cuándo necesitas escalar el diseño.")</p><span class="text-link">@T("Context and trade-offs", "Contexto y trade-offs") →</span></article>
+    <article class="feature-card feature-compare"><div class="feature-illustration"><img src="images/learning-compare.svg" alt="@T("Before-and-after code with risks and responsibilities highlighted", "Código antes y después con riesgos y responsabilidades señaladas")" /></div><h3>@T("Compare", "Compara")</h3><p>@T("Contrast fragile code with a clearer solution. Identify coupling, mixed responsibilities, and decisions that make change harder.", "Contrasta código frágil contra una solución más clara. Identifica acoplamiento, responsabilidades mezcladas y decisiones que dificultan el cambio.")</p><span class="feature-caption">@T("Before, after, and why", "Antes, después y por qué")</span></article>
+    <article class="feature-card feature-experiment"><div class="feature-illustration"><img src="images/learning-experiment.svg" alt="@T("Test panel connected to an API request", "Panel de pruebas conectado con una petición a la API")" /></div><h3>@T("Experiment", "Experimenta")</h3><p>@T("Change data, run tests, and trigger controlled errors. Observe what happens in the service, API, and HTTP response.", "Cambia datos, ejecuta pruebas y provoca errores controlados. Observa qué ocurre en el servicio, la API y la respuesta HTTP.")</p><span class="feature-caption">@T("Tests and behavior", "Pruebas y comportamiento")</span></article>
+    <article class="feature-card feature-decide"><div class="feature-illustration"><img src="images/learning-decide.svg" alt="@T("Decision flow with simple and scalable alternatives", "Flujo de decisiones con alternativas simples y escalables")" /></div><h3>@T("Decide", "Decide")</h3><p>@T("Relate each alternative to its cost, risk, and context. Learn when a simple solution is enough and when the design must scale.", "Relaciona cada alternativa con su costo, riesgo y contexto. Aprende cuándo una solución sencilla basta y cuándo necesitas escalar el diseño.")</p><span class="feature-caption">@T("Context and trade-offs", "Contexto y trade-offs")</span></article>
 </section>
 
 <section class="path-preview page-section reveal-section">

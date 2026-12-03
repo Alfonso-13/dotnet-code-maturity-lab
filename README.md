@@ -6,7 +6,9 @@
 
 `.NET 10` · `Blazor` · `ASP.NET Core` · `EF Core` · `SQLite` · `xUnit`
 
-[Live demo](https://alfonso-13.github.io/dotnet-code-maturity-lab/) · [Technical guide](DEV.md) · [MIT license](LICENSE)
+[Live demo](https://alfonso-13.github.io/dotnet-code-maturity-lab/) · [Technical guide](DEV.md) · [Verification guide](docs/QA.md) · [MIT license](LICENSE)
+
+[![Build and deploy](https://github.com/Alfonso-13/dotnet-code-maturity-lab/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Alfonso-13/dotnet-code-maturity-lab/actions/workflows/deploy-pages.yml)
 
 </div>
 
@@ -35,7 +37,7 @@ La aplicación local ejecuta ASP.NET Core, EF Core y SQLite. La demo pública de
 
 [Open the .NET Code Maturity Lab](https://alfonso-13.github.io/dotnet-code-maturity-lab/)
 
-The GitHub Pages deployment from `main` lets reviewers explore all three learning paths, interview simulators, history and ecosystem guides, and laboratory flows without credentials or a server process. Pages serves an explicitly labeled browser-only simulation; the local profile runs the real HTTP and SQLite exercises.
+The GitHub Pages deployment from `main` lets reviewers explore all three learning paths, interview simulators, history, ecosystem, glossary, and laboratory flows without credentials or a server process. Pages serves an explicitly labeled browser-only simulation; the local profile runs the real HTTP and SQLite exercises. For a focused review, open the [Senior laboratory](https://alfonso-13.github.io/dotnet-code-maturity-lab/labs/senior) and compare its simulated evidence with the local HTTP cases in [`orders.http`](orders.http).
 
 | Profile | Runtime | Persistence | Intended use |
 | --- | --- | --- | --- |
@@ -127,7 +129,7 @@ Architecture, configuration, route behavior, verification, troubleshooting, and 
 
 This repository is an educational portfolio project, not a hosted production learning platform or a public AI service. The Pages build does not execute ASP.NET Core endpoints, SQLite, or an external model. A real public service would additionally require authentication, authorization, global abuse and budget controls, exported observability, secret management, and an explicit privacy policy.
 
-Junior, Middle, and Senior are available in this branch. The later Architecture stage remains a separate proposal.
+Junior, Middle, and Senior are published. The later Architecture stage and a measured Azure guide remain separate proposals in [TODO.md](TODO.md).
 
 ## License
 

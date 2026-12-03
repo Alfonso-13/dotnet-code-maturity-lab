@@ -22,7 +22,7 @@
         </header>
 
         <div class="curriculum-progress" aria-label="@T("Level progress", "Progreso del nivel")">
-            <div><span>@T("Your progress", "Tu progreso")</span><strong>@AvailableCompleted @T("of", "de") @AvailableTopicCount @T("available", "disponibles")</strong></div>
+            <div><span>@T("Your progress", "Tu progreso")</span><strong>@AvailableCompleted @T("of", "de") @AvailableTopicCount @T("completed", "completados")</strong></div>
             <div><span style="width: @AvailableProgressPercent%"></span></div>
             <small>@AvailableProgressPercent% @T("completed", "completado")</small>
         </div>
@@ -63,7 +63,7 @@
             <div>
                 <a class="course-back" href="@AppRoutes.Roadmap">← @T("Maturity roadmap", "Ruta de madurez")</a>
                 <span class="eyebrow">@LevelContent.Definition.Label · @T("Module", "Módulo") @((ActiveTopicIndex + 1).ToString("00"))</span>
-                <h1 id="lesson-title">@CurrentMetadata.Title</h1>
+                <h1 id="lesson-title" class="page-title page-title--workspace">@CurrentMetadata.Title</h1>
             </div>
         </header>
 

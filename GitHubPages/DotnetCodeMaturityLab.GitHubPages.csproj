@@ -22,8 +22,9 @@
     <Content Include="..\Components\Pages\*.razor" Exclude="..\Components\Pages\Error.razor" Link="Components\Pages\%(Filename)%(Extension)" />
 
     <Compile Include="..\Features\Learning\*.cs" Link="Features\Learning\%(Filename)%(Extension)" />
+    <Compile Include="..\Features\Glossary\*.cs" Link="Features\Glossary\%(Filename)%(Extension)" />
     <Compile Include="..\Features\AI\*.cs" Exclude="..\Features\AI\GeminiAiOrderSuggestionService.cs" Link="Features\AI\%(Filename)%(Extension)" />
-    <Compile Include="..\Features\Configuration\*.cs" Link="Features\Configuration\%(Filename)%(Extension)" />
+    <Compile Include="..\Features\Configuration\*.cs" Exclude="..\Features\Configuration\ServerServiceRegistration.cs" Link="Features\Configuration\%(Filename)%(Extension)" />
     <Compile Include="..\Features\Localization\*.cs" Link="Features\Localization\%(Filename)%(Extension)" />
     <Compile Include="..\Features\Navigation\*.cs" Link="Features\Navigation\%(Filename)%(Extension)" />
     <Compile Include="..\Features\Orders\CreateOrderRequest.cs" Link="Features\Orders\CreateOrderRequest.cs" />
@@ -43,7 +44,9 @@
     <Compile Include="..\Features\Orders\Order.cs" Link="Features\Orders\Order.cs" />
 
     <Content Include="..\wwwroot\app.css" Link="wwwroot\app.css" />
+    <Content Include="..\wwwroot\styles\*.css" Link="wwwroot\styles\%(Filename)%(Extension)" />
     <Content Include="..\wwwroot\intro.js" Link="wwwroot\intro.js" />
+    <Content Include="..\wwwroot\sync-page-title.js" Link="wwwroot\sync-page-title.js" />
     <Content Include="..\wwwroot\lab-progress.js" Link="wwwroot\lab-progress.js" />
     <Content Include="..\wwwroot\section-reveal.js" Link="wwwroot\section-reveal.js" />
     <Content Include="..\wwwroot\history-timeline.js" Link="wwwroot\history-timeline.js" />

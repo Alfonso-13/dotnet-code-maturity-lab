@@ -12,6 +12,7 @@ public static class AppRoutes
     public const string Labs = "labs";
     public const string DotNetHistory = "dotnet-history";
     public const string DotNetEcosystem = "dotnet-ecosystem";
+    public const string Glossary = "glossary";
     public const string Interview = "interview";
 
     // Curriculum keys remain stable internal identifiers. Only this boundary translates

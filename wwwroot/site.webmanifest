@@ -10,7 +10,7 @@
   "icons": [
     {
       "src": "/dotnet-code-maturity-lab/images/dotnet-code-maturity-lab-icon.png",
-      "sizes": "1024x1024",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     }
