@@ -170,12 +170,14 @@ body:has(.interview-intro-active) .main-content {
 }
 
 .interview-level-card small {
-    color: var(--brand-red);
+    color: var(--brand-red-dark);
     font-size: var(--text-xs);
     font-weight: 900;
     letter-spacing: .08em;
     text-transform: uppercase;
 }
+
+.interview-level-card.dark small { color: var(--brand-red-light); }
 
 .interview-level-card h2 {
     margin: .45rem 0 .8rem;
