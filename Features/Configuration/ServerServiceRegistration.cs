@@ -61,6 +61,7 @@ public static class ServerServiceRegistration
         services.AddScoped<IOrderStore, SqliteOrderStore>();
         services.AddScoped<CreateOrderService>();
         services.AddScoped<OrderIdempotencyService>();
+        services.AddScoped<CreateOrderFlow>();
         services.AddScoped<UpdateOrderQuantityService>();
         services.AddScoped<IOrderDeliverySink, SqliteOrderDeliverySink>();
         services.AddSingleton(TimeProvider.System);

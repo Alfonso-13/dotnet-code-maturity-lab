@@ -5,7 +5,7 @@
     <header>
         <div>
             <span class="code-language">C#</span>
-            <strong>@FileName</strong>
+            <strong title="@FileName" tabindex="0">@FileName</strong>
             @if (IsBadPractice)
             {
                 <span class="code-quality-label code-quality-bad">@T("Bad practice", "Mala práctica")</span>
@@ -16,7 +16,7 @@
             }
             @if (!string.IsNullOrWhiteSpace(Label))
             {
-                <span class="code-window-label" title="@Label">@Label</span>
+                <span class="code-window-label" title="@Label" tabindex="0">@Label</span>
             }
         </div>
         <button type="button" class="code-copy-icon" @onclick="CopyCode" aria-label="@(Copied ? $"{T("Code copied from", "Código copiado de")} {FileName}" : $"{T("Copy code from", "Copiar código de")} {FileName}")" title="@(Copied ? T("Code copied", "Código copiado") : T("Copy code", "Copiar código"))">

@@ -7,7 +7,8 @@ This guide separates automated evidence, local API behavior, and the static GitH
 1. Install the .NET 10 SDK and run `start-local.cmd` or `./start-local.ps1` from the repository root.
 2. Open `http://localhost:5187` and use `orders.http` for direct HTTP checks. The file includes no credentials.
 3. Run `dotnet test tests/DotnetCodeMaturityLab.Tests/DotnetCodeMaturityLab.Tests.csproj -c Release`.
-4. For the static profile, run `./build-github-pages.ps1` and follow `DEV.md`. Inspect the Pages result as a browser simulation, not as proof of the local API.
+4. Run `pwsh -NoProfile -File ./measure-senior-local.ps1` for an isolated Senior HTTP/SQLite scenario and compare its output with [the observed local sample](evidence/senior-local-http-sqlite.md). It is a sequential diagnostic, not a load benchmark.
+5. For the static profile, run `./build-github-pages.ps1` and follow [DEV.md](../DEV.md). Inspect the Pages result as a browser simulation, not as proof of the local API.
 
 ## Evidence matrix
 
@@ -25,6 +26,6 @@ This guide separates automated evidence, local API behavior, and the static GitH
 
 ## Visual release pass
 
-Check English and Spanish at desktop (1440 px), tablet (768 px), and portrait mobile (390 px). Walk Home, Roadmap, one lesson from each level, all three laboratories, all interview entry screens, and Glossary. Verify the first-visit intro, reduced-motion behavior, navigation focus, readable text, code copying, modal hints, progress after reload, no outer horizontal scrolling, and direct deep links on the deployed Pages URL. Repeat with a clean browser cache after publishing because a cached stylesheet can mask a successful deployment.
+Check English and Spanish at desktop (1440 px), tablet (768 px), and portrait mobile (390 px). Walk Home, Roadmap, one lesson from each level, all three laboratories, all interview entry screens, and Glossary. Verify the first-visit intro, reduced-motion behavior, navigation focus, readable secondary text in the course sidebar, full code-pane labels, code copying, modal hints, progress after reload, no outer horizontal scrolling, and direct deep links on the deployed Pages URL. On mobile, confirm that the project name fits beside EN/ES and that the footer scrolls with the page. Repeat with a clean browser cache after publishing because a cached stylesheet can mask a successful deployment.
 
 Automated tests verify contracts and state transitions. They do not measure accessibility, load time, cloud availability, distributed delivery, or the quality of a design decision.

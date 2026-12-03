@@ -1,6 +1,6 @@
 # Product backlog
 
-This file records future portfolio stages outside the available Junior, Middle, and Senior paths. Items remain proposals until their technical claims, package choices, and learning outcomes are validated against current primary documentation.
+This file records future improvements to the published Junior, Middle, and Senior paths alongside later portfolio stages. Items remain proposals until their technical claims, package choices, and learning outcomes are validated against current primary documentation.
 
 ## Deferred navigation sections
 
@@ -8,7 +8,7 @@ The former standalone **Architecture** and **Azure and scale** sidebar links are
 
 - **Architecture stage:** define its own learning outcomes, interview evidence, and capstone after validating the reference roadmap below. Compare a modular monolith, service split, Clean Architecture, CQRS, and operational costs using the order flow instead of prescribing a pattern.
 - **Azure and scale guide:** publish only after a reproducible deployment or measured scenario can explain resource choice, scaling limits, cost, and failure behavior. Senior's current Azure lesson is a design comparison, not proof of a deployed workload.
-- **Measured Senior case:** capture a reproducible local workload, baseline, query or trace evidence, and a before/after decision. Clearly separate this from the GitHub Pages simulation and from any future hosted deployment.
+- **Expanded Senior performance case:** the [local HTTP/SQLite diagnostic](docs/evidence/senior-local-http-sqlite.md) now records 12 sequential create, replay, stale-write, and readback scenarios with median/p95 timings. A controlled workload with a baseline, query or exported trace evidence, and a before/after decision remains future work. Do not present the current diagnostic as a load benchmark or as evidence from GitHub Pages or a hosted deployment.
 
 ## Completed levels and release checks
 
@@ -73,7 +73,7 @@ This checklist maps a common interview prompt to the current portfolio evidence.
 | Async/await and blocking `.Result`/`.Wait()` | Junior contrasts I/O and CPU work; Senior compares blocked and awaited request paths. | A production thread-pool incident is not reproduced. |
 | DI lifetimes and captive dependencies | Junior explains Transient/Scoped/Singleton; Middle tests the design cost of a Singleton holding a Scoped `DbContext`. | No additional framework is needed. |
 | Middleware order and custom logging | Junior traces the pipeline; Middle handles exceptions centrally; Senior shows a request-timing middleware design example and asks about order and sensitive data. | The timing middleware is not installed in the running API. |
-| Diagnose a slow API | Senior compares bounded signals, query/provider timing, and a baseline before choosing a fix. | No controlled production load run or measured speedup is claimed. |
+| Diagnose a slow API | Senior compares bounded signals, query/provider timing, and a baseline before choosing a fix; a separate local HTTP/SQLite diagnostic records one small sequential sample. | No controlled load run, exported trace, or measured speedup is claimed. |
 | EF Core N+1, tracking, and lazy loading | Middle compares eager/lazy/projection and command-count evidence; Junior introduces `AsNoTracking`. | Lazy-loading proxies are not configured in the local order schema. |
 | JWT, OAuth 2.0, roles, and policies | Middle compares role and claim policies; a distinct Senior operations route validates JWT and returns 401/403 in HTTP tests. | No OAuth 2.0 authorization flow or token issuer is hosted; the teaching order endpoint stays open. |
 | GC and memory leaks | Senior explains LOH allocation diagnosis, disposal, and an event-subscription retention example. | The allocation probe and leak are design examples; no heap profile of a real leak is claimed. |

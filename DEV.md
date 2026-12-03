@@ -17,8 +17,11 @@ El repositorio mantiene una sola experiencia educativa y dos hosts delgados. La 
 flowchart LR
   Browser[Browser · shared Blazor UI] --> Server[ASP.NET Core host]
   Server --> API[Minimal API]
-  API --> Service[CreateOrderService]
+  API --> Flow[CreateOrderFlow]
+  Flow --> Service[CreateOrderService]
+  Flow --> Idempotency[OrderIdempotencyService]
   Service --> Store[IOrderStore]
+  Idempotency --> SQLite
   Store --> SQLite[(EF Core · SQLite)]
 ```
 
@@ -47,7 +50,7 @@ Do not add runtime checks throughout the UI when a difference can be represented
 
 ### ASP.NET Core profile
 
-`Program.cs` registers interactive server components, `SqliteOrderStore`, `CreateOrderService`, the configured AI adapter, `LabHostingProfile.Server`, and the Minimal API endpoints.
+`Program.cs` configures the host and maps the Minimal API endpoints. `ServerServiceRegistration` composes the SQLite store, `CreateOrderFlow`, ordinary and idempotent creation services, the configured AI adapter, and `LabHostingProfile.Server`.
 
 `appsettings.json` contains the local connection string:
 
@@ -144,6 +147,8 @@ Every screen has one semantic `h1` and selects a shared role from `wwwroot/app.c
 
 `wwwroot/app.css` owns tokens, typography, the application shell, shared navigation, and shared controls. Feature styles live in `wwwroot/styles/`: Home and its learning path in `home.css`; the maturity map in `roadmap.css`; the lesson workspace in `learning-player.css`; laboratory cards and evidence panels in `shared-learning.css`; the remaining pages in their named files. `motion.css` owns shared entry animations. Keep breakpoint rules beside their feature rules; `interview-responsive.css` is reserved for interview breakpoints. The server and GitHub Pages hosts load these files in the same documented cascade order; `StylesheetAssetContractTests` checks that order and every file's presence. Avoid creating page-specific H1 sizes or duplicating shared controls. When moving a CSS rule to `styles/`, update its relative `url(...)` paths to point back to `../images/`.
 
+The course sidebar uses its own readable secondary-text color; do not change the global `--muted` token to repair contrast in one component. The footer stays at the bottom of the desktop shell and becomes static below 760 px. Below 520 px, the top bar keeps the project name on one line and shows an accessible icon-only GitHub link. Code-pane headers wrap long filenames and labels instead of clipping them; preserve keyboard focus and the full text when changing their layout.
+
 The Pages publishing script reads stylesheet links from the static host and gives each file its own content hash query. When adding a stylesheet, add its link in both host documents and let the existing `wwwroot/styles/*.css` item include it in the static build.
 
 ## Learning content and progress
@@ -154,7 +159,7 @@ The Pages publishing script reads stylesheet links from the static host and give
 - `JuniorCurriculum`, `JuniorLessonCatalog`, `JuniorModuleMetadataCatalog`, and `JuniorInterviewCatalog` remain intentionally level-specific because they own Junior content rather than reusable presentation. `JuniorLessonCatalog` registers each bilingual pair once; `JuniorLessonCatalog.<Topic>.cs` keeps both languages and their code examples together per module.
 - `JuniorLaboratory` is the executable Junior capstone selected by the neutral laboratory catalog. `MiddleLaboratory` composes focused code, decision, evidence, journey, and checklist components; its HTTP and AI work remains in services, and `MiddleLabCodeExamples` owns only illustrative snippets.
 
-Progress is stored in browser `localStorage` under the `LearningProgress` versioned contract. Entries are namespaced by level (`junior:fundamentos-csharp`, later `middle:solid`) so catalogs cannot overwrite one another. Version 4 migrates existing unqualified Junior entries in place while retaining the original storage key. The current model distinguishes:
+Progress is stored in browser `localStorage` under the `LearningProgress` versioned contract. Entries are namespaced by level (for example, `junior:fundamentos-csharp` and `middle:solid`) so catalogs cannot overwrite one another. Version 4 migrates existing unqualified Junior entries in place while retaining the original storage key. The current model distinguishes:
 
 - `viewed`: the learner opened the content;
 - `reviewed`: the learner reached the final perspective;
@@ -187,9 +192,11 @@ The server maps:
 POST /api/orders
 GET  /api/orders
 GET  /api/orders/{id:guid}
+PATCH /api/orders/{id:guid}/quantity
+GET  /api/operations/outbox  (JWT and scope required)
 ```
 
-`CreateOrderService` validates the request before constructing and storing an `Order`. `OrderEndpoints` translates the application result into `201 Created` or validation problems. `SqliteOrderStore` creates a short-lived `OrderDbContext` per operation and uses no-tracking reads.
+`OrderEndpoints` validates the optional `Idempotency-Key` header shape and translates application outcomes into HTTP responses. `CreateOrderFlow` chooses ordinary creation through `CreateOrderService` or durable replay through `OrderIdempotencyService`; it validates the request before the idempotent service computes a fingerprint and opens a transaction. `SqliteOrderStore` creates a short-lived `OrderDbContext` per operation and uses no-tracking reads. The protected operations read is separate from the open educational order routes.
 
 The laboratory verifies observable behavior rather than private methods:
 
@@ -239,6 +246,8 @@ The Senior-stage API exercises currently available in the local server are:
 - An order and its `OrderOutbox` entry are saved together. `OrderOutboxProcessor` handles at most 50 pending entries per pass; failed attempts wait 5 then 10 seconds, and a third failure marks the entry for manual review. The default sink writes a unique SQLite `OrderDeliveryReceipt`, so repeating the local handoff does not duplicate that receipt even if acknowledgement failed. `OrderOutbox:WorkerEnabled=true` starts an optional five-second background pump; it is off by default so the capstone can trigger controlled recovery. This is a local durable handoff demonstration, **not** email delivery, a broker, or exactly-once transport. A multi-instance worker would need a claim/lease mechanism before production use.
 
 GitHub Pages executes none of these HTTP/SQLite behaviors. Its Senior capstone uses browser memory and labels each result as a simulation. The server capstone calls the running API and reads SQLite state; its injected local delivery failure is scoped to the exercise. Neither profile claims a broker, remote notification, or Azure deployment.
+
+For one reproducible local behavior and timing sample, run `pwsh -NoProfile -File ./measure-senior-local.ps1` and read [the Senior HTTP/SQLite evidence](docs/evidence/senior-local-http-sqlite.md). The script uses an isolated database and verifies idempotent replay, revision conflict, and persisted readback. Its sequential localhost timings are diagnostic, not a production performance claim.
 
 ## Automated verification
 

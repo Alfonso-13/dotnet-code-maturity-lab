@@ -35,8 +35,7 @@ public static class OrderEndpoints
 
     private static async Task<IResult> CreateOrder(
         CreateOrderRequest request,
-        CreateOrderService service,
-        OrderIdempotencyService idempotency,
+        CreateOrderFlow flow,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -44,39 +43,25 @@ public static class OrderEndpoints
         // omit it retain the existing English validation contract.
         var language = RequestLanguage(httpContext);
         var keyHeader = httpContext.Request.Headers["Idempotency-Key"];
-        if (keyHeader.Count > 0)
-        {
-            var key = keyHeader.ToString();
-            if (keyHeader.Count != 1 || key.Length is < 1 or > 128 || key.Any(character => character is < '!' or > '~'))
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["Idempotency-Key"] = [OrderApiText.InvalidIdempotencyKey.Get(language)]
-                });
+        var key = keyHeader.Count > 0 ? keyHeader.ToString() : null;
+        if (keyHeader.Count > 0 &&
+            (keyHeader.Count != 1 || key!.Length is < 1 or > 128 || key.Any(character => character is < '!' or > '~')))
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["Idempotency-Key"] = [OrderApiText.InvalidIdempotencyKey.Get(language)]
+            });
 
-            var errors = CreateOrderService.Validate(request, language);
-            if (errors.Count > 0)
-                return Results.ValidationProblem(errors);
-
-            var outcome = await idempotency.CreateAsync(key, request, cancellationToken);
-            if (outcome.Conflict)
-                return Results.Problem(
-                    title: OrderApiText.IdempotencyConflictTitle.Get(language),
-                    detail: OrderApiText.IdempotencyConflictDetail.Get(language),
-                    statusCode: StatusCodes.Status409Conflict);
-
-            if (outcome.Replayed)
-                httpContext.Response.Headers["Idempotency-Replayed"] = "true";
-
-            var saved = CreateOrderResponse.FromOrder(outcome.Order!);
-            return Results.Created($"/api/orders/{saved.Id}", saved);
-        }
-
-        var result = await service.CreateAsync(request, language, cancellationToken);
-
-        if (!result.IsSuccess)
-        {
+        var result = await flow.CreateAsync(request, key, language, cancellationToken);
+        if (result.Status == CreateOrderFlowStatus.Invalid)
             return Results.ValidationProblem(result.Errors);
-        }
+        if (result.Status == CreateOrderFlowStatus.KeyConflict)
+            return Results.Problem(
+                title: OrderApiText.IdempotencyConflictTitle.Get(language),
+                detail: OrderApiText.IdempotencyConflictDetail.Get(language),
+                statusCode: StatusCodes.Status409Conflict);
+
+        if (result.Replayed)
+            httpContext.Response.Headers["Idempotency-Replayed"] = "true";
 
         var response = CreateOrderResponse.FromOrder(result.Order!);
 
