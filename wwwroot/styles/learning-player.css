@@ -42,13 +42,13 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 
 .course-header { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding: 1rem clamp(1rem,2vw,1.8rem); border-bottom: 1px solid var(--line); }
 .course-back { display: inline-block; margin-bottom: .6rem; color: var(--muted); font-size: var(--text-xs); font-weight: 800; text-decoration: none; }
-.course-back:hover { color: var(--brand-red); }
+.course-back:hover { color: var(--brand-red-dark); }
 .course-header h1 { max-width: 850px; margin: .3rem 0 0; }
 .course-module-count { flex: 0 0 auto; padding: .55rem .85rem; background: #f1f3f4; border-radius: 999px; font-size: var(--text-xs); font-weight: 900; white-space: nowrap; }
 .course-perspectives { display: flex; gap: .55rem; padding: .8rem 1rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .course-perspectives::-webkit-scrollbar { display: none; }
 .course-perspectives button { flex: 1 1 105px; min-width: 98px; min-height: 42px; padding: .6rem .65rem; color: #2f383e; background: white; border: 1px solid #aeb6bc; border-radius: 999px; font-size: var(--text-xs); font-weight: 900; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; white-space: normal; }
-.course-perspectives button.active { color: white; background: var(--brand-red); border-color: var(--brand-red); box-shadow: 0 7px 18px rgba(229,57,53,.18); }
+.course-perspectives button.active { color: white; background: var(--brand-red-dark); border-color: var(--brand-red-dark); box-shadow: 0 7px 18px rgba(229,57,53,.18); }
 .course-perspectives button:focus-visible { outline: 3px solid rgba(229,57,53,.25); outline-offset: 2px; }
 
 .course-perspective { min-height: 0; margin: 0 1rem 1rem; padding: clamp(1rem,2vw,1.8rem); color: white; background: var(--ink); border-radius: 9px; overflow-y: auto; animation: lesson-slide-in .24s ease-out both; }
@@ -70,10 +70,10 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 .comparison-workbench .code-example pre { max-height: 260px; }
 .key-idea-map { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin-top: clamp(1rem,4vh,2.5rem); }
 .key-idea-map article { position: relative; min-height: 145px; padding: 1.2rem; background: #182229; border: 1px solid #3a4650; }
-.key-idea-map article span { display: grid; place-items: center; width: 32px; height: 32px; color: white; background: var(--brand-red); border-radius: 50%; font-family: Montserrat; font-size: var(--text-xs); font-weight: 900; }
+.key-idea-map article span { display: grid; place-items: center; width: 32px; height: 32px; color: white; background: var(--brand-red-dark); border-radius: 50%; font-family: Montserrat; font-size: var(--text-xs); font-weight: 900; }
 .key-idea-map article p { margin: 1rem 0 0; color: #d1d7db; font-size: var(--text-sm); line-height: 1.6; }
 .decision-banner { display: grid; gap: .35rem; margin-top: 1rem; padding: 1rem 1.2rem; color: var(--ink); background: white; border-left: 5px solid var(--brand-red); }
-.decision-banner span { color: var(--brand-red); font-size: var(--text-xs); font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.decision-banner span { color: var(--brand-red-dark); font-size: var(--text-xs); font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .decision-banner strong { font-size: var(--text-sm); line-height: 1.5; }
 .check-workbench { width: min(100%,920px); margin: 0 auto; }
 .check-workbench .perspective-intro.compact { grid-template-columns: minmax(260px,.9fr) minmax(260px,1fr); }
@@ -90,11 +90,11 @@ body:has(.course-player) .main-content { height: 100%; min-height: 0; padding: c
 
 .course-navigation { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; min-height: 66px; padding: .55rem 1rem; border-top: 1px solid var(--line); }
 .course-navigation > button { display: flex; align-items: center; gap: .65rem; min-width: 0; max-width: 280px; min-height: 43px; padding: .55rem .8rem; color: var(--ink); text-align: left; background: white; border: 1px solid #8f999f; border-radius: 5px; cursor: pointer; }
-.course-navigation > button.next { justify-self: end; color: white; text-align: right; background: var(--brand-red); border-color: var(--brand-red); }
+.course-navigation > button.next { justify-self: end; color: white; text-align: right; background: var(--brand-red-dark); border-color: var(--brand-red-dark); }
 .course-navigation > button:disabled { opacity: .32; cursor: default; }
 .course-navigation > button span { min-width: 0; overflow: hidden; font-size: var(--text-xs); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.course-navigation > button small { display: block; margin-bottom: .1rem; color: var(--brand-red); font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; }
-.course-navigation > button.next small { color: rgba(255,255,255,.75); }
+.course-navigation > button small { display: block; margin-bottom: .1rem; color: var(--brand-red-dark); font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; }
+.course-navigation > button.next small { color: white; }
 .course-navigation > button.next.confirm-review { color: white; background: #148653; border-color: #148653; box-shadow: 0 8px 18px rgba(20,134,83,.2); }
 .course-navigation > button.next.confirm-review:hover { background: #0f7548; border-color: #0f7548; }
 .course-navigation > button.next.confirm-review:disabled { opacity: 1; cursor: default; }

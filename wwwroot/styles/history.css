@@ -117,7 +117,7 @@
     box-shadow: 0 0 0 5px rgba(255,255,255,.08);
 }
 
-.version-logo.core { color: white; background: var(--brand-red); border-color: #ff6662; box-shadow: 0 0 0 5px rgba(238,56,53,.12); }
+.version-logo.core { color: white; background: var(--brand-red-dark); border-color: #ff6662; box-shadow: 0 0 0 5px rgba(238,56,53,.12); }
 .version-logo.modern { color: white; background: #11231c; border-color: #45c98a; box-shadow: 0 0 0 5px rgba(69,201,138,.12); }
 
 .history-fork {
@@ -350,7 +350,7 @@
     text-transform: uppercase;
     letter-spacing: .05em;
 }
-.history-event.core .history-branch-tag { color: white; background: var(--brand-red); }
+.history-event.core .history-branch-tag { color: white; background: var(--brand-red-dark); }
 .history-event.modern .history-branch-tag { color: #07150f; background: #45c98a; }
 
 .history-branch-summary {
