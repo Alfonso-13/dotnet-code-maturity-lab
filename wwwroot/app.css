@@ -495,7 +495,7 @@ body:has(.lab-workspace) .main-content { height: 100%; min-height: 0; }
     :root { --topbar-height: 68px; }.app-shell { display: block; height: auto; min-height: 100vh; overflow: visible; }.topbar { height: var(--topbar-height); padding: .5rem 1rem; }.brand { gap: .55rem; }.brand img { width: 44px; height: 44px; }.brand-product { padding-left: .55rem; }.brand-product strong { font-size: var(--text-xs); }.brand-product small, .public-badge { display: none; }.github-link { font-size: var(--text-xs); }
     body:has(.lab-workspace) { overflow: visible; } body:has(.lab-workspace) .app-shell { height: auto; min-height: 100vh; overflow: visible; } body:has(.lab-workspace) .main-content { height: auto; }
     .sidebar { position: sticky; top: var(--topbar-height); z-index: 90; width: 100%; height: auto; padding: .6rem 1rem; background: var(--ink); }.nav-toggle-label { display: flex; align-items: center; gap: .6rem; color: white; font-size: var(--text-sm); font-weight: 800; cursor: pointer; }.nav-panel { display: none; padding-top: 1rem; }.nav-toggle:checked ~ .nav-panel { display: flex; }.nav-progress { display: none; }
-    .main-content, .main-content:has(.lab-workspace) { height: auto; padding: 2.2rem 1rem; overflow: visible; }.app-footer { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; }.hero { display: block; min-height: 0; }.hero-visual { margin-top: 3rem; }.hero-meta { flex-wrap: wrap; }.level-stack div { grid-template-columns: 28px 70px 1fr; padding: .6rem; }
+    .main-content, .main-content:has(.lab-workspace) { height: auto; padding: 2.2rem 1rem; overflow: visible; }.app-footer { position: static; display: flex; flex-direction: column; gap: .4rem; padding: 1rem; }.hero { display: block; min-height: 0; }.hero-visual { margin-top: 3rem; }.hero-meta { flex-wrap: wrap; }.level-stack div { grid-template-columns: 28px 70px 1fr; padding: .6rem; }
     .section-heading { align-items: flex-start; flex-direction: column; gap: 1rem; }.comparison-grid, .insight-grid, .cloud-board, .scale-grid { grid-template-columns: 1fr; }
     .roadmap-card { display: block; }.check-list { min-height: 0; }.lab-header { flex-direction: column; }.code-window pre { min-height: 260px; padding: 1.2rem .8rem; }.cloud-board { border-radius: 10px; }.traffic-panel { border-right: 0; border-bottom: 1px solid #303942; }.definition-grid { grid-template-columns: 1fr; }.architecture-legend { flex-direction: column; gap: .5rem; }.playground-heading { align-items: flex-start; flex-direction: column; }.field-row { grid-template-columns: 1fr; }
     .lab-workspace { display: block; height: auto; max-height: none; min-height: 0; }.lab-curriculum { max-height: 270px; margin-bottom: .75rem; }.lab-curriculum > header { padding: 1rem; }.lab-curriculum nav { min-height: 145px; }.curriculum-legend { display: none; }
@@ -504,6 +504,17 @@ body:has(.lab-workspace) .main-content { height: 100%; min-height: 0; }
     .lesson-navigation { position: sticky; bottom: 0; z-index: 5; grid-template-columns: 1fr auto 1fr; gap: .35rem; padding: .5rem; box-shadow: 0 -10px 25px rgba(13,20,26,.06); }.lesson-nav-button span span { display: none; }.lesson-nav-button { gap: .35rem; }.lesson-dots { gap: .4rem; }.lesson-dots button { width: 7px; height: 7px; }
     .maintenance-page { min-height: 0; }.maintenance-visual { min-height: 220px; }
     .module-body { padding: .75rem; }.module-card { padding: .9rem; }.module-visual-pair { grid-template-columns: 1fr; }.module-visual-pair > span { justify-self: center; transform: rotate(90deg); }.module-navigation { grid-template-columns: 1fr auto 1fr; }.module-position small { display: none; }
+}
+
+@media (max-width: 520px) {
+    .topbar { gap: .5rem; padding-inline: .65rem; }
+    .brand { min-width: 0; gap: .35rem; }
+    .brand img { width: 36px; height: 36px; }
+    .brand-product { padding-left: .35rem; }
+    .brand-product strong { white-space: nowrap; }
+    .topbar-actions { flex: 0 0 auto; gap: .35rem; }
+    .github-link-label { display: none; }
+    .github-link { font-size: 1rem; line-height: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

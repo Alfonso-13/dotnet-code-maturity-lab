@@ -74,6 +74,8 @@ Ten modules reuse the same learning player while shifting the evidence from synt
 
 Ten modules and 50 bilingual perspectives apply production reasoning to the same order flow: idempotency, optimistic concurrency, middleware and security, SQL migrations, local outbox recovery, bounded resilience, observability, architecture decisions, Azure deployment trade-offs, and AI operations. The 20-question interview simulator asks for decisions and evidence. The capstone runs a real local HTTP and SQLite retry, conflict, and injected recovery sequence; GitHub Pages shows an explicitly labeled browser-only simulation of those decisions. A local delivery receipt proves no remote notification, broker, or cloud deployment. See [DEV.md](DEV.md) for exact guarantees and limits.
 
+A [reproducible local HTTP and SQLite measurement](docs/evidence/senior-local-http-sqlite.md) records one observed create, replay, stale-write, and readback scenario with timings and explicit limits. It is evidence from the local server, not a performance claim about the Pages demo.
+
 ## Engineering highlights
 
 - One shared bilingual component model with English-first canonical routes.

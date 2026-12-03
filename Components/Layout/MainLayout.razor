@@ -23,7 +23,7 @@
                 <button type="button" class="@(Language.Code == "es" ? "active" : null)" aria-pressed="@(Language.Code == "es")" @onclick='() => SelectLanguage("es")'>ES</button>
             </div>
             <span class="public-badge"><span aria-hidden="true">●</span> @Text.OpenLab</span>
-            <a class="github-link" href="@Site.GitHubUrl" target="_blank" rel="noreferrer">@Text.ViewOnGitHub <span aria-hidden="true">↗</span></a>
+            <a class="github-link" href="@Site.GitHubUrl" target="_blank" rel="noreferrer" aria-label="@Text.ViewOnGitHub"><span class="github-link-label">@Text.ViewOnGitHub</span> <span aria-hidden="true">↗</span></a>
         </div>
     </header>
     <aside class="sidebar" aria-label="@Text.MainNavigation"><NavMenu Text="@Text" /></aside>
