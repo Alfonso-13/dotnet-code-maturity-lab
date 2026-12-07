@@ -8,7 +8,7 @@ public sealed record SeniorLabCheck(bool Passed, string Detail, Guid? OrderId = 
 /// </summary>
 public interface ISeniorLabEvidenceService
 {
-    Task<SeniorLabCheck> CheckRetryAsync(CancellationToken cancellationToken = default);
-    Task<SeniorLabCheck> CheckConcurrencyAsync(Guid orderId, CancellationToken cancellationToken = default);
-    Task<SeniorLabCheck> CheckRecoveryAsync(Guid orderId, CancellationToken cancellationToken = default);
+    Task<SeniorLabCheck> CheckRetryAsync(CancellationToken cancellationToken = default, Func<LabTraceEvent, Task>? trace = null);
+    Task<SeniorLabCheck> CheckConcurrencyAsync(Guid orderId, CancellationToken cancellationToken = default, Func<LabTraceEvent, Task>? trace = null);
+    Task<SeniorLabCheck> CheckRecoveryAsync(Guid orderId, CancellationToken cancellationToken = default, Func<LabTraceEvent, Task>? trace = null);
 }

@@ -1,0 +1,255 @@
+@using DotnetCodeMaturityLab.Features.Azure
+@inject IJSRuntime JS
+@inherits LocalizedComponentBase
+@implements IDisposable
+
+<section class="cloud-simulator" aria-label="@T("Cloud infrastructure simulator", "Simulador de infraestructura cloud")">
+    <header class="cloud-header">
+        <div><span class="eyebrow">@T("Architecture / Azure", "Arquitectura / Azure")</span><h1>@T("Cloud Infrastructure Simulator", "Simulador de infraestructura cloud")</h1></div>
+        <span class="cloud-simulation-badge">@T("EDUCATIONAL SIMULATION · NO AZURE RESOURCES", "SIMULACIÓN EDUCATIVA · SIN RECURSOS AZURE")</span>
+    </header>
+
+    <div class="cloud-toolbar" role="group" aria-label="@T("Simulation controls", "Controles de simulación")">
+        <label>@T("Scenario", "Escenario")
+            <select value="@Scenario" @onchange="ChangeScenario" aria-label="@T("Scenario", "Escenario")">
+                @foreach (var scenario in Enum.GetValues<CloudScenario>())
+                {
+                    <option value="@scenario">@ScenarioLabel(scenario)</option>
+                }
+            </select>
+        </label>
+        <label>@T("API instances", "Instancias API")
+            <select value="@Engine.Instances" @onchange="ChangeInstances" aria-label="@T("API instances", "Instancias API")">
+                @for (var i = 1; i <= 3; i++) { <option value="@i">@i</option> }
+            </select>
+        </label>
+        <label>@T("Speed", "Velocidad")
+            <select value="@Speed" @onchange="ChangeSpeed" aria-label="@T("Speed", "Velocidad")">
+                <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
+            </select>
+        </label>
+        <button type="button" class="cloud-primary" disabled="@(!Engine.CanAdvance || Playing)" @onclick="Play">▶ @T("Execute", "Ejecutar")</button>
+        <button type="button" disabled="@(!Playing)" @onclick="Pause">Ⅱ @T("Pause", "Pausar")</button>
+        <button type="button" disabled="@(!Engine.CanAdvance || Playing)" @onclick="StepOnce">▸ @T("Step", "Paso")</button>
+        <button type="button" @onclick="Reset">↻ @T("Reset", "Reiniciar")</button>
+        <details class="cloud-details">
+            <summary>@T("Architecture details", "Detalles de arquitectura")</summary>
+            <div>
+                <strong>@T("Proposal, not a deployed topology", "Propuesta, no topología desplegada")</strong>
+                <p>@T("The local API proves order and Outbox behavior with SQLite. This diagram models a possible Azure evolution. Entra ID issues tokens to clients; it is not a proxy for API requests. A real rollout would need shared storage, migration ownership, identity, queue deduplication, telemetry, rollback, and cost evidence.", "La API local demuestra órdenes y Outbox con SQLite. Este diagrama modela una posible evolución en Azure. Entra ID emite tokens a clientes; no es un proxy de solicitudes API. Un despliegue real requeriría almacenamiento compartido, responsabilidad de migraciones, identidad, deduplicación de cola, telemetría, reversión y evidencia de costos.")</p>
+                <p>@T("The simulator's request counts, latency, queue depth, and resource states are deterministic teaching values, not Azure measurements.", "Las solicitudes, latencia, cola y estados de recursos del simulador son valores didácticos deterministas, no mediciones de Azure.")</p>
+                <a href="https://github.com/Alfonso-13/dotnet-code-maturity-lab/blob/main/docs/azure-and-scale.md" target="_blank" rel="noreferrer">@T("Read the architecture guide", "Leer la guía de arquitectura") ↗</a>
+                <a href="https://github.com/Alfonso-13/dotnet-code-maturity-lab/blob/main/docs/evidence/senior-local-load.md" target="_blank" rel="noreferrer">@T("See separate local measurements", "Ver mediciones locales separadas") ↗</a>
+            </div>
+        </details>
+    </div>
+
+    <div class="cloud-mobile-tabs" role="tablist" aria-label="@T("Simulator views", "Vistas del simulador")">
+        <button type="button" role="tab" aria-selected="@(Panel == "map")" @onclick='() => Panel = "map"'>@T("Map", "Mapa")</button>
+        <button type="button" role="tab" aria-selected="@(Panel == "inspector")" @onclick='() => Panel = "inspector"'>@T("Inspector", "Inspector")</button>
+        <button type="button" role="tab" aria-selected="@(Panel == "log")" @onclick='() => Panel = "log"'>@T("Logs", "Logs")</button>
+    </div>
+
+    <div class="cloud-main cloud-show-@Panel">
+        <div class="cloud-canvas-panel" aria-label="@T("Infrastructure map", "Mapa de infraestructura")">
+            <div class="cloud-canvas-actions">
+                <span>@T("Proposed resource group · select a resource", "Grupo de recursos propuesto · selecciona un recurso")</span>
+                <div role="group" aria-label="@T("Map navigation", "Navegación del mapa")">
+                    <button type="button" title="@T("Zoom in", "Acercar")" aria-label="@T("Zoom in", "Acercar")" @onclick='() => MapCommand("zoomIn")'>＋</button>
+                    <button type="button" title="@T("Zoom out", "Alejar")" aria-label="@T("Zoom out", "Alejar")" @onclick='() => MapCommand("zoomOut")'>−</button>
+                    <button type="button" title="@T("Fit to screen", "Ajustar a pantalla")" aria-label="@T("Fit to screen", "Ajustar a pantalla")" @onclick='() => MapCommand("fit")'>⊡</button>
+                    <button type="button" title="@T("Fullscreen", "Pantalla completa")" aria-label="@T("Fullscreen", "Pantalla completa")" @onclick='() => MapCommand("fullscreen")'>⛶</button>
+                </div>
+            </div>
+            <svg class="cloud-canvas" @ref="Canvas" viewBox="0 0 1000 460" role="img" aria-label="@T("Interactive proposed Azure topology. Use Tab to select a resource, arrow keys to pan, plus and minus to zoom.", "Topología Azure propuesta e interactiva. Usa Tab para seleccionar recursos, flechas para desplazar y más o menos para zoom.")">
+                <defs><pattern id="cloud-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#284459" /></pattern></defs>
+                <rect width="1000" height="460" fill="#0b1822" />
+                <g class="cloud-pan-layer">
+                    <rect width="1000" height="460" fill="url(#cloud-grid)" />
+                    <text x="22" y="56" class="cloud-group-label">@T("CLIENTS · PROPOSED", "CLIENTES · PROPUESTOS")</text>
+                    <rect x="170" y="54" width="540" height="390" rx="12" class="cloud-resource-boundary" />
+                    <text x="187" y="78" class="cloud-group-label">MICROSOFT AZURE · @T("PROPOSED RESOURCE GROUP", "GRUPO DE RECURSOS PROPUESTO")</text>
+                    <text x="805" y="280" class="cloud-group-label">@T("EXTERNAL", "EXTERNO")</text>
+                    @foreach (var link in CloudTopology.Connections)
+                    {
+                        <path d="@link.Path" class="cloud-connector channel-@ActiveChannel(link) @(IsActiveLink(link) ? "active" : null)" />
+                    }
+                    @if (ActiveConnection is not null && Playing)
+                    {
+                        <circle @key="Engine.Events.Count" r="6" class="cloud-packet channel-@Engine.CurrentStep!.Channel.ToLowerInvariant()">
+                            <animateMotion path="@ActiveConnection.Path" dur="@(1.1 / Speed)s" repeatCount="indefinite" />
+                        </circle>
+                    }
+                    @foreach (var resource in CloudTopology.Resources)
+                    {
+                        <g class="cloud-resource @ResourceClass(resource.Id)" transform="translate(@resource.X @resource.Y)" role="button" tabindex="0" aria-label="@ResourceName(resource)" @onclick="() => SelectResource(resource.Id)" @onkeydown="args => SelectOnKey(args, resource.Id)">
+                            <title>@ResourceName(resource)</title>
+                            <rect width="125" height="80" rx="7" />
+                            @if (resource.OfficialIcon is not null)
+                            {
+                                <image x="48" y="8" width="30" height="30" href="@($"images/azure-official/{resource.OfficialIcon}")" />
+                            }
+                            else
+                            {
+                                <svg:text x="62" y="35" class="cloud-generic-icon">@resource.GenericGlyph</svg:text>
+                            }
+                            <circle cx="113" cy="12" r="4" class="cloud-status-dot" />
+                            <svg:text x="62" y="51" class="cloud-node-name">@NodeName(resource)</svg:text>
+                            @if (resource.Id == "api")
+                            {
+                                @for (var replica = 0; replica < Engine.Instances; replica++)
+                                {
+                                    <rect class="cloud-replica" x="@(43 + replica * 16)" y="61" width="12" height="8" rx="1" />
+                                }
+                            }
+                            else if (resource.Id == "bus") { <svg:text x="62" y="69" class="cloud-node-detail">@T("Queue", "Cola"): @Engine.QueueDepth</svg:text> }
+                        </g>
+                    }
+                </g>
+            </svg>
+            <div class="cloud-legend" aria-label="@T("Communication legend", "Leyenda de comunicación")">
+                <span class="channel-http">— HTTP</span><span class="channel-auth">┄ @T("Identity", "Identidad")</span><span class="channel-storage">— SQL</span><span class="channel-async">┄ @T("Async", "Asíncrono")</span><span class="channel-telemetry">┈ @T("Telemetry", "Telemetría")</span><span class="channel-failure">● @T("Failure", "Fallo")</span>
+            </div>
+        </div>
+
+        <div class="cloud-side">
+            <section class="cloud-inspector" aria-label="@T("Resource inspector", "Inspector de recursos")">
+                <span class="eyebrow">@T("Resource inspector", "Inspector de recursos")</span>
+                <h2>@ResourceName(SelectedResource)</h2>
+                <p class="cloud-resource-type">@SelectedResource.ServiceType</p>
+                <p><span class="cloud-state @StateOf(SelectedId).ToString().ToLowerInvariant()">● @StateLabel(StateOf(SelectedId))</span></p>
+                <dl>
+                    <div><dt>@T("Responsibility", "Responsabilidad")</dt><dd>@T(SelectedResource.EnglishResponsibility, SelectedResource.SpanishResponsibility)</dd></div>
+                    <div><dt>@T("Dependencies", "Dependencias")</dt><dd>@(SelectedResource.Dependencies.Length == 0 ? T("External client", "Cliente externo") : string.Join(", ", SelectedResource.Dependencies.Select(id => ResourceName(CloudTopology.Get(id)))))</dd></div>
+                    <div><dt>@T("Processed steps", "Pasos procesados")</dt><dd>@Engine.Operations.GetValueOrDefault(SelectedId) · @T("simulated", "simulados")</dd></div>
+                    <div><dt>@T("Learning link", "Relación con el aprendizaje")</dt><dd>@T(SelectedResource.EnglishConcept, SelectedResource.SpanishConcept)</dd></div>
+                </dl>
+            </section>
+            <section class="cloud-log" aria-label="@T("Simulation execution log", "Registro de ejecución de la simulación")">
+                <header><div><span class="eyebrow">@T("Execution log", "Registro de ejecución")</span><strong>@T("Simulated events only", "Solo eventos simulados")</strong></div><button type="button" title="@T("Copy visible log", "Copiar registro visible")" aria-label="@T("Copy visible log", "Copiar registro visible")" @onclick="CopyLog">⧉</button></header>
+                <div class="cloud-log-tools"><label>@T("Filter", "Filtrar") <select @bind="LogFilter"><option value="all">@T("All", "Todos")</option><option value="HTTP">HTTP</option><option value="AUTH">@T("Identity", "Identidad")</option><option value="STORAGE">SQL</option><option value="ASYNC">@T("Async", "Asíncrono")</option><option value="TELEMETRY">@T("Telemetry", "Telemetría")</option><option value="FAILURE">@T("Failure", "Fallo")</option></select></label><button type="button" @onclick="ClearLog">@T("Clear view", "Limpiar vista")</button></div>
+                <ol class="cloud-log-lines" @ref="LogLines" aria-live="polite">
+                    @if (VisibleEvents.Count == 0) { <li class="cloud-log-empty">@T("Execute or step through a scenario to see simulated events.", "Ejecuta o avanza un escenario para ver eventos simulados.")</li> }
+                    @foreach (var entry in VisibleEvents)
+                    {
+                        <li><time datetime="@entry.RecordedAtUtc.ToString("O")">@entry.RecordedAtUtc.ToLocalTime().ToString("HH:mm:ss")</time><span class="channel-@entry.Step.Channel.ToLowerInvariant()">@entry.Step.Channel · @T("SIMULATED", "SIMULADO")</span><p>@T(entry.Step.English, entry.Step.Spanish)</p></li>
+                    }
+                </ol>
+            </section>
+        </div>
+    </div>
+
+    <footer class="cloud-metrics" aria-label="@T("Simulated metrics", "Métricas simuladas")">
+        <div><small>@T("Requests", "Solicitudes")</small><strong>@Engine.Requests</strong></div>
+        <div><small>@T("Latency p95", "Latencia p95")</small><strong>@Engine.P95LatencyMs ms</strong></div>
+        <div><small>@T("Queue", "Cola")</small><strong>@Engine.QueueDepth</strong></div>
+        <div><small>@T("Errors", "Errores")</small><strong>@Engine.Errors</strong></div>
+        <div><small>@T("API instances", "Instancias API")</small><strong>@Engine.Instances</strong></div>
+        <span>@T("All values simulated; no Azure telemetry", "Todos los valores son simulados; sin telemetría Azure")</span>
+    </footer>
+</section>
+
+@code {
+    private readonly CloudSimulationEngine Engine = new();
+    private CloudScenario Scenario = CloudScenario.NormalRequest;
+    private int Speed = 1;
+    private bool Playing;
+    private bool Disposed;
+    private string Panel = "map";
+    private string SelectedId = "api";
+    private string LogFilter = "all";
+    private int ClearedThrough;
+    private int LastLogCount;
+    private ElementReference Canvas;
+    private ElementReference LogLines;
+    private CloudResource SelectedResource => CloudTopology.Get(SelectedId);
+    private CloudConnection? ActiveConnection => Engine.CurrentStep is { } step ? CloudTopology.Link(step.From, step.To) : null;
+    private IReadOnlyList<CloudEvent> VisibleEvents => Engine.Events.Skip(ClearedThrough).Where(e => LogFilter == "all" || e.Step.Channel == LogFilter).ToArray();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("azureCanvas.attach", Canvas);
+        if (Engine.Events.Count > LastLogCount) await JS.InvokeVoidAsync("labWorkspace.scrollLog", LogLines);
+        LastLogCount = Engine.Events.Count;
+    }
+
+    private async Task Play()
+    {
+        if (Playing || !Engine.CanAdvance) return;
+        Playing = true;
+        while (Playing && Engine.CanAdvance && !Disposed)
+        {
+            Engine.Advance();
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(950 / Speed);
+        }
+        Playing = false;
+    }
+
+    private void Pause() => Playing = false;
+    private void StepOnce() { Playing = false; Engine.Advance(); }
+    private void Reset() { Playing = false; Engine.Reset(Scenario, Engine.Instances); ClearedThrough = LastLogCount = 0; }
+    private void ChangeScenario(ChangeEventArgs args)
+    {
+        if (Enum.TryParse<CloudScenario>(args.Value?.ToString(), out var scenario)) { Scenario = scenario; Reset(); }
+    }
+    private void ChangeInstances(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var count)) { Playing = false; Engine.Reset(Scenario, count); ClearedThrough = LastLogCount = 0; }
+    }
+    private void ChangeSpeed(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var value)) Speed = Math.Clamp(value, 1, 4);
+    }
+    private void SelectResource(string id) { SelectedId = id; Panel = "inspector"; }
+    private void SelectOnKey(KeyboardEventArgs args, string id)
+    {
+        if (args.Key is "Enter" or " ") SelectResource(id);
+    }
+    private string ResourceName(CloudResource resource) => T(resource.EnglishName, resource.SpanishName);
+    private string NodeName(CloudResource resource) => resource.Id switch
+    {
+        "web" => T("Web client", "Cliente web"),
+        "mobile" => T("Mobile", "Móvil"),
+        "static" => "Static Web Apps",
+        "entra" => "Entra ID",
+        "vault" => "Key Vault",
+        "api" => "App Service",
+        "bus" => "Service Bus",
+        "functions" => "Functions",
+        "sql" => "Azure SQL",
+        "outbox" => "Outbox",
+        "insights" => "App Insights",
+        "delivery" => T("Delivery", "Entrega"),
+        "ai" => T("AI boundary", "Límite IA"),
+        _ => ResourceName(resource)
+    };
+    private CloudResourceState StateOf(string id) => Engine.States.GetValueOrDefault(id, CloudResourceState.Available);
+    private string ResourceClass(string id) => $"{(SelectedId == id ? "selected" : "")} {StateOf(id).ToString().ToLowerInvariant()} {(Engine.CurrentStep?.To == id ? "current" : "")}";
+    private bool IsActiveLink(CloudConnection link) => ActiveConnection?.Id == link.Id;
+    private string ActiveChannel(CloudConnection link) =>
+        (IsActiveLink(link) ? Engine.CurrentStep?.Channel : link.Channel)?.ToLowerInvariant() ?? "http";
+    private string StateLabel(CloudResourceState state) => state switch
+    {
+        CloudResourceState.Processing => T("Processing", "Procesando"),
+        CloudResourceState.Degraded => T("Degraded", "Degradado"),
+        CloudResourceState.Failed => T("Failed", "Fallido"),
+        _ => T("Available · simulated", "Disponible · simulado")
+    };
+    private string ScenarioLabel(CloudScenario scenario) => scenario switch
+    {
+        CloudScenario.ConcurrentTraffic => T("Concurrent traffic", "Tráfico concurrente"),
+        CloudScenario.HorizontalScaling => T("Horizontal scaling", "Escalamiento horizontal"),
+        CloudScenario.DatabaseFailure => T("Database failure", "Fallo de base de datos"),
+        CloudScenario.DeliveryFailure => T("Delivery failure", "Fallo de entrega"),
+        CloudScenario.RetryRecovery => T("Retry and recovery", "Reintento y recuperación"),
+        CloudScenario.UnauthorizedRequest => T("Unauthorized request", "Solicitud no autorizada"),
+        CloudScenario.AiIntegration => T("AI integration", "Integración IA"),
+        _ => T("Normal request", "Solicitud normal")
+    };
+    private Task MapCommand(string command) => JS.InvokeVoidAsync("azureCanvas.command", Canvas, command).AsTask();
+    private Task CopyLog() => JS.InvokeVoidAsync("labWorkspace.copy", string.Join(Environment.NewLine,
+        VisibleEvents.Select(e => $"{e.RecordedAtUtc.ToLocalTime():HH:mm:ss} [{e.Step.Channel}/SIMULATED] {T(e.Step.English, e.Step.Spanish)}"))).AsTask();
+    private void ClearLog() => ClearedThrough = Engine.Events.Count;
+    public void Dispose() { Disposed = true; Playing = false; }
+}

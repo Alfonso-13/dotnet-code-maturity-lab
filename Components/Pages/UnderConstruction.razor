@@ -50,6 +50,12 @@
             return;
         }
 
+        if (Section.Equals("azure", StringComparison.OrdinalIgnoreCase))
+        {
+            Navigation.NavigateTo(AppRoutes.Azure, replace: true);
+            return;
+        }
+
     }
 
     private MaintenanceContent Content => Section.ToLowerInvariant() switch

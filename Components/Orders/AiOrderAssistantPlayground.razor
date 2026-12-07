@@ -4,11 +4,13 @@
 @inject LabHostingProfile HostingProfile
 @inherits LocalizedComponentBase
 
-<section class="ai-playground" aria-labelledby="ai-playground-title">
-    <header class="ai-playground-heading">
+<section class="ai-playground junior-ai-workspace" aria-labelledby="ai-playground-title">
+    <LabWorkspace Events="@TraceEvents" IsStaticDemo="@HostingProfile.IsStaticDemo">
+        <HeaderContent>
+<header class="ai-playground-heading">
         <div>
             <span class="eyebrow">@T("Cross-cutting AI case", "Caso transversal con IA")</span>
-            <h2 id="ai-playground-title">@T("Let an LLM suggest; keep the application in control.", "Permite que un LLM sugiera; conserva el control en la aplicación.")</h2>
+            <h1 id="ai-playground-title" class="page-title page-title--workspace">@T("Let an LLM suggest; keep the application in control.", "Permite que un LLM sugiera; conserva el control en la aplicación.")</h1>
             <p>@T("Classify and summarize a customer note, then observe the validation boundary before the suggestion can be reviewed.", "Clasifica y resume una nota del cliente; después observa la frontera de validación antes de que la sugerencia pueda revisarse.")</p>
         </div>
         <span class="ai-provider-badge">@ProviderLabel</span>
@@ -21,14 +23,18 @@
             : T("No text is sent to an external AI provider. The response is deterministic and simulated.", "Ningún texto se envía a un proveedor externo de IA. La respuesta es determinista y simulada."))</span>
     </aside>
 
-    <div class="ai-scenarios" aria-label="@T("AI scenarios", "Escenarios de IA")">
+
+<div class="ai-scenarios" aria-label="@T("AI scenarios", "Escenarios de IA")">
         <span>@T("Scenario", "Escenario")</span>
         <button type="button" class="@(Scenario == "delivery" ? "active" : null)" @onclick='() => ApplyScenario("delivery")'>@T("Delivery note", "Nota de entrega")</button>
         <button type="button" class="@(Scenario == "product" ? "active" : null)" @onclick='() => ApplyScenario("product")'>@T("Product issue", "Problema de producto")</button>
         <button type="button" class="@(Scenario == "unsafe" ? "active" : null)" @onclick='() => ApplyScenario("unsafe")'>@T("Untrusted instruction", "Instrucción no confiable")</button>
     </div>
 
-    <div class="ai-boundary-track" aria-label="@T("AI processing boundary", "Frontera de procesamiento de IA")" aria-live="polite" aria-busy="@IsRunning">
+
+        </HeaderContent>
+        <JourneyContent>
+<div class="ai-boundary-track" aria-label="@T("AI processing boundary", "Frontera de procesamiento de IA")" aria-live="polite" aria-busy="@IsRunning">
         <article class="@StepClass(1)"><span>01</span><strong>@T("Minimum context", "Contexto mínimo")</strong><small>@T("Customer note only", "Solo nota del cliente")</small></article>
         <i aria-hidden="true">→</i>
         <article class="@StepClass(2)"><span>02</span><strong>LLM</strong><small>@T("Generate suggestion", "Generar sugerencia")</small></article>
@@ -38,7 +44,10 @@
         <article class="@StepClass(4)"><span>04</span><strong>@T("Human review", "Revisión humana")</strong><small>@T("No automatic domain change", "Sin cambio automático del dominio")</small></article>
     </div>
 
-    <div class="ai-playground-grid">
+
+        </JourneyContent>
+        <ExerciseContent>
+<div class="ai-playground-grid">
         <div class="ai-note-form">
             <label for="customer-note">@T("Customer note", "Nota del cliente")</label>
             <InputTextArea id="customer-note" @bind-Value="CustomerNote" maxlength="500" />
@@ -74,9 +83,23 @@
             }
         </section>
     </div>
+
+        </ExerciseContent>
+        <ReferenceContent>
+            <p>@T("AI suggestions are untrusted input: validation and human review remain required.", "Las sugerencias IA son entradas no confiables: siguen siendo necesarias la validación y la revisión humana.")</p>
+        </ReferenceContent>
+        <VerificationContent>
+            <section class="lab-checks" aria-label="@T("AI verification", "Comprobación IA")">
+                <div><span class="eyebrow">@T("Verification", "Comprobación")</span><h3>@T("Human review", "Revisión humana")</h3></div>
+                <ul><li class="@(Result is not null ? "passed" : null)"><span>@(Result is not null ? "✓" : "○")</span> @T("Suggestion returned through the configured boundary.", "La sugerencia llegó por la frontera configurada.")</li><li class="@(Result is not null ? "passed" : null)"><span>@(Result is not null ? "✓" : "○")</span> @T("The saved order was not changed automatically.", "La orden guardada no cambió automáticamente.")</li></ul>
+                <span class="lab-ai-review-note">@T("Review the suggestion; Junior completion remains in the order exercise.", "Revisa la sugerencia; la finalización Junior permanece en el ejercicio de órdenes.")</span>
+            </section>
+        </VerificationContent>
+    </LabWorkspace>
 </section>
 
 @code {
+    private readonly List<LabTraceEvent> TraceEvents = [];
     private string CustomerNote { get; set; } = "Please deliver the monitor after 5 PM.";
     private string Scenario { get; set; } = "delivery";
     private int ActiveStep { get; set; }
@@ -90,6 +113,9 @@
     private async Task GenerateSuggestion()
     {
         if (IsRunning) return;
+        TraceEvents.Add(new LabTraceEvent(HostingProfile.HasRealAiProvider ? "AI PROVIDER" : "SIMULATION",
+            HostingProfile.HasRealAiProvider ? "Sending only the note through the configured server-side provider." : "Generating a deterministic suggestion locally; no external provider call.",
+            HostingProfile.HasRealAiProvider ? "Enviando solo la nota mediante el proveedor configurado del servidor." : "Generando una sugerencia determinista local; sin llamada a un proveedor externo."));
         IsRunning = true;
         Result = null;
         ResultStatus = T("Processing", "Procesando");
@@ -104,6 +130,9 @@
         }
 
         Result = await AiSuggestionService.SuggestAsync(CustomerNote, Language.Current);
+        TraceEvents.Add(new LabTraceEvent(Result.IsFallback ? "SIMULATION" : HostingProfile.HasRealAiProvider ? "AI PROVIDER" : "SIMULATION",
+            Result.IsFallback ? "Safe fallback returned; suggestion still requires human review and changed no order." : "Validated suggestion returned; human review required and no order changed.",
+            Result.IsFallback ? "Se devolvió fallback seguro; la sugerencia aún requiere revisión humana y no cambió ninguna orden." : "Se devolvió una sugerencia validada; requiere revisión humana y no cambió ninguna orden."));
         ActiveStep = 5;
         ResultStatus = Result.IsFallback ? T("Safe fallback", "Fallback seguro") : T("Valid · review required", "Válida · requiere revisión");
         IsRunning = false;

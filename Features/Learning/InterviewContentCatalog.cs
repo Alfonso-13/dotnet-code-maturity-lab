@@ -56,9 +56,9 @@ public static class InterviewContentCatalog
                 LearningLevelCatalog.Get("senior"),
                 new("Defend an order API under real operational pressure.",
                     "Defiende una API de órdenes bajo presión operativa real."),
-                new("Twenty scenarios examine duplicates, concurrency, failure recovery, security, scale, and optional AI.",
-                    "Veinte escenarios examinan duplicados, concurrencia, recuperación, seguridad, escala e IA opcional."),
-                new("Two decisions for each Senior module", "Dos decisiones por módulo Senior"),
+                new("Twenty-one scenarios examine duplicates, concurrency, recovery, security, measured local scale, and optional AI.",
+                    "Veintiún escenarios examinan duplicados, concurrencia, recuperación, seguridad, escala local medida e IA opcional."),
+                new("Two decisions per module · one measured-evidence case", "Dos decisiones por módulo · un caso de evidencia medida"),
                 new("Strong Senior operational reasoning", "Razonamiento operativo Senior sólido"),
                 SeniorInterviewCatalog.Get(language));
             return true;

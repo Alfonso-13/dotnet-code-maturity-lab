@@ -118,7 +118,8 @@ public static class SeniorCurriculum
             "A cloud diagram is a design artifact, not proof of availability.|Un diagrama de nube es un artefacto de diseño, no prueba de disponibilidad.",
             "Defend one deployment option with measured load, a failure scenario, and an explicit cost assumption.|Defiende una opción de despliegue con carga medida, un fallo y una suposición explícita de costo.",
             "When does adding replicas fail to fix a database bottleneck?|¿Cuándo agregar réplicas no arregla un cuello de botella de base de datos?",
-            "Which local measurement supports your proposed scaling choice?|¿Qué medición local respalda la opción de escala propuesta?"),
+            "Which local measurement supports your proposed scaling choice?|¿Qué medición local respalda la opción de escala propuesta?",
+            "What can a small concurrent probe establish, and which cause still needs investigation?|¿Qué demuestra una prueba concurrente pequeña y qué causa aún requiere investigación?"),
         Module("ia-operacion",
             T("Operate optional AI assistance within privacy, reliability, and budget limits.", "Opera asistencia IA opcional con límites de privacidad, confiabilidad y presupuesto."),
             T("Provider latency, invalid output, cost, and data exposure are operational risks around the existing AI boundary.", "Latencia del proveedor, salida inválida, costo y exposición de datos son riesgos operativos alrededor del límite IA existente."),
@@ -139,14 +140,17 @@ public static class SeniorCurriculum
     private static CurriculumModulePlan Module(
         string slug, LocalizedText objective, LocalizedText decision,
         IReadOnlyList<string> perspectivePairs, string hintPair,
-        string exercisePair, string firstInterviewPair, string secondInterviewPair) =>
+        string exercisePair, string firstInterviewPair, string secondInterviewPair,
+        string? thirdInterviewPair = null) =>
         new(slug, objective, perspectivePairs.Take(3).Select(Pair).ToArray(), decision,
             perspectivePairs.Select((pair, index) =>
                 new CurriculumPerspectiveDefinition(
                     new[] { "understand", "compare", "design", "verify", "integrate" }[index],
                     Pair(new[] { "Understand|Entiende", "Compare|Compara", "Design|Diseña", "Verify|Comprueba", "Integrate|Integra" }[index]),
                     Pair(pair))).ToArray(),
-            Pair(hintPair), Pair(exercisePair), [Pair(firstInterviewPair), Pair(secondInterviewPair)]);
+            Pair(hintPair), Pair(exercisePair), thirdInterviewPair is null
+                ? [Pair(firstInterviewPair), Pair(secondInterviewPair)]
+                : [Pair(firstInterviewPair), Pair(secondInterviewPair), Pair(thirdInterviewPair)]);
 
     private static LocalizedText Pair(string pair)
     {

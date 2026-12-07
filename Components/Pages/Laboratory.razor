@@ -8,12 +8,14 @@
 
 @if (string.IsNullOrWhiteSpace(Level))
 {
+    <div data-catalog-entrance="laboratories">
     <header class="page-header lab-catalog-header catalog-entrance-heading"><span class="eyebrow">@T("Practice by level", "Práctica por nivel")</span><h1 class="page-title page-title--overview">@T("Three laboratories. One API that matures.", "Tres laboratorios. Una API que madura.")</h1><p class="lead">@T("Each exercise brings together what you learned at that level. You do not study isolated topics here: you make decisions and observe the result.", "Cada ejercicio reúne lo aprendido en su nivel. Aquí no estudias temas aislados: tomas decisiones y observas el resultado.")</p></header>
     <section class="lab-level-grid page-section catalog-entrance-cards">
         <article class="lab-level-card available"><div class="lab-level-icon"><img src="images/lab-junior.svg" alt="" /></div><small>Junior</small><h2>@T("Create an order", "Crear una orden")</h2><p>@T("Model, validate, persist, and verify an order's HTTP contract.", "Modela, valida, persiste y comprueba el contrato HTTP de una orden.")</p><ul><li>@T("C#, OOP, and collections", "C#, POO y colecciones")</li><li>REST, @T("persistence, and ASP.NET Core", "persistencia y ASP.NET Core")</li><li>@T("Tests, LLM boundary, and observable evidence", "Pruebas, frontera LLM y evidencia observable")</li></ul><a class="button button-primary" href="@AppRoutes.Lab("junior")">@T("Open laboratory", "Abrir laboratorio") →</a></article>
         <article class="lab-level-card available"><div class="lab-level-icon"><img src="images/lab-middle.svg" alt="" /></div><small>Middle</small><h2>@T("Refactor the flow", "Refactorizar el flujo")</h2><p>@T("Separate responsibilities and make the solution maintainable and testable.", "Separa responsabilidades y vuelve la solución mantenible y comprobable.")</p><ul><li>SOLID @T("and DI", "y DI")</li><li>Strategy</li><li>@T("Integration tests and safe AI fallback", "Pruebas de integración y fallback IA seguro")</li></ul><a class="button button-primary" href="@AppRoutes.Lab("middle")">@T("Open laboratory", "Abrir laboratorio") →</a></article>
         <article class="lab-level-card dark available"><div class="lab-level-icon"><img src="images/lab-senior.svg" alt="" /></div><small>Senior</small><h2>@T("Operate under pressure", "Operar bajo presión")</h2><p>@T("Verify retries, stale writes, and recovery against the order flow.", "Comprueba reintentos, escrituras obsoletas y recuperación del flujo de órdenes.")</p><ul><li>@T("Idempotency", "Idempotencia")</li><li>@T("Concurrency", "Concurrencia")</li><li>@T("Local recovery", "Recuperación local")</li></ul><a class="button button-primary" href="@AppRoutes.Lab("senior")">@T("Open laboratory", "Abrir laboratorio") →</a></article>
     </section>
+    </div>
 }
 else if (LearningLevelCatalog.TryGet(Level, out var levelDefinition)
     && levelDefinition.IsAvailable
