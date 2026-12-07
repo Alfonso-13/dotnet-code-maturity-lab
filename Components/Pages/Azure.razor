@@ -1,7 +1,5 @@
 @page "/azure"
-@inject NavigationManager Navigation
+@inherits LocalizedComponentBase
 
-@code {
-    protected override void OnInitialized() =>
-        Navigation.NavigateTo(AppRoutes.ComingSoon("azure"), replace: true);
-}
+<PageTitle>@T("Cloud simulator", "Simulador cloud") | .NET Code Maturity Lab</PageTitle>
+<CloudSimulator />

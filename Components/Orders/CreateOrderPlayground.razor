@@ -7,17 +7,20 @@
 @inject IJSRuntime JS
 @inherits LocalizedComponentBase
 
-<section class="playground" aria-labelledby="playground-title">
-    <div class="playground-heading">
+<section class="playground junior-order-workspace" aria-labelledby="playground-title">
+    <LabWorkspace Events="@TraceEvents" IsStaticDemo="@HostingProfile.IsStaticDemo">
+        <HeaderContent>
+<div class="playground-heading">
         <div>
             <span class="eyebrow">@T("Functional demonstration", "Demostración funcional")</span>
-            <h2 id="playground-title">@T("Test order creation", "Prueba la creación de una orden")</h2>
+            <h1 id="playground-title" class="page-title page-title--workspace">@T("Create an order that protects its contract.", "Crea una orden que proteja su contrato.")</h1>
         </div>
         <div class="playground-endpoint">
             <code>POST /api/orders</code>
             <span>@HostingProfile.RuntimeLabel.Get(Language.Current)</span>
         </div>
     </div>
+
 
     @if (HostingProfile.IsStaticDemo)
     {
@@ -27,7 +30,8 @@
         </aside>
     }
 
-    <div class="playground-scenarios" aria-label="@T("Laboratory scenarios", "Escenarios del laboratorio")">
+
+<div class="playground-scenarios" aria-label="@T("Laboratory scenarios", "Escenarios del laboratorio")">
         <span>@T("Scenario", "Escenario")</span>
         <button type="button" class="@(Scenario == "valid" ? "active" : null)" @onclick='() => ApplyScenario("valid")'>@T("Valid order", "Orden válida")</button>
         <button type="button" class="@(Scenario == "product" ? "active" : null)" @onclick='() => ApplyScenario("product")'>@T("Missing product", "Sin producto")</button>
@@ -35,7 +39,10 @@
         <button type="button" class="@(Scenario == "price" ? "active" : null)" @onclick='() => ApplyScenario("price")'>@T("Invalid price", "Precio inválido")</button>
     </div>
 
-    <section class="request-journey" aria-label="@T("Request journey", "Recorrido de la solicitud")" aria-live="polite" aria-busy="@IsSending">
+
+        </HeaderContent>
+        <JourneyContent>
+<section class="request-journey" aria-label="@T("Request journey", "Recorrido de la solicitud")" aria-live="polite" aria-busy="@IsSending">
         <header>
             <div>
                 <span class="eyebrow">@T("Observable journey", "Recorrido observable")</span>
@@ -56,7 +63,10 @@
         </div>
     </section>
 
-    <div class="playground-grid">
+
+        </JourneyContent>
+        <ExerciseContent>
+<div class="playground-grid">
         <EditForm Model="Input" OnSubmit="CreateOrder" FormName="create-order-playground">
             <div class="field-group">
                 <label for="product-code">@T("Product code", "Código del producto")</label>
@@ -98,7 +108,11 @@
         </div>
     </div>
 
-    <section class="lab-checks" aria-labelledby="lab-checks-title">
+
+        </ExerciseContent>
+        <ReferenceContent>@ReferenceContent</ReferenceContent>
+        <VerificationContent>
+<section class="lab-checks" aria-labelledby="lab-checks-title">
         <div>
             <span class="eyebrow">@T("Verification", "Comprobación")</span>
             <h3 id="lab-checks-title">@T("Exercise evidence", "Evidencia del ejercicio")</h3>
@@ -112,9 +126,13 @@
             @(LabCompleted ? T("Laboratory completed ✓", "Laboratorio completado ✓") : T("Complete laboratory", "Completar laboratorio"))
         </button>
     </section>
+        </VerificationContent>
+    </LabWorkspace>
 </section>
 
 @code {
+    [Parameter] public RenderFragment? ReferenceContent { get; set; }
+    private readonly List<LabTraceEvent> TraceEvents = [];
     private PlaygroundInput Input { get; } = new()
     {
         ProductCode = "MONITOR-24",
@@ -155,6 +173,10 @@
     private async Task CreateOrder()
     {
         if (IsSending) return;
+        TraceEvents.Add(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP",
+            HostingProfile.IsStaticDemo ? "Submitting the order to browser memory; no HTTP API or SQLite runs." : "Submitting POST /api/orders to the local API.",
+            HostingProfile.IsStaticDemo ? "Enviando la orden a memoria del navegador; no se ejecutan API HTTP ni SQLite." : "Enviando POST /api/orders a la API local."));
+        TraceEvents.Add(new LabTraceEvent("DESIGN", "The client supplies product, quantity, and price; identity and subtotal are server-owned.", "El cliente envía producto, cantidad y precio; identidad y subtotal pertenecen al servidor."));
 
         // The delays below are presentation-only. They expose the request journey one
         // stage at a time. The selected transport sends real local HTTP or runs a
@@ -205,6 +227,12 @@
                 ResponseJson = FormatJson(result.ResponseJson);
                 HasSuccessfulCase = result.Created.Subtotal == Input.Quantity * Input.UnitPrice
                     && await OrderStore.FindAsync(result.Created.Id) is not null;
+                TraceEvents.Add(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP",
+                    $"201 Created; response contains order {result.Created.Id}.",
+                    $"201 Created; la respuesta contiene la orden {result.Created.Id}."));
+                TraceEvents.Add(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "SQLITE",
+                    HasSuccessfulCase ? "Subtotal and stored readback verified." : "Subtotal or stored readback could not be confirmed.",
+                    HasSuccessfulCase ? "Subtotal y lectura de la orden guardada comprobados." : "No se pudo confirmar el subtotal o la lectura de la orden guardada.", !HasSuccessfulCase));
                 // Six is the terminal sentinel after the five visible stages. StepClass
                 // uses it to mark every rendered stage as completed.
                 RequestStep = 6;
@@ -216,12 +244,16 @@
             StatusText = result.StatusCode == 400 ? "Bad Request" : "Unexpected Response";
             ResponseJson = FormatJson(result.ResponseJson);
             HasValidationCase = result.StatusCode == 400 && await OrderStore.CountAsync() == storedBefore;
+            TraceEvents.Add(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP",
+                $"{result.StatusCode} response; storage count {(HasValidationCase ? "unchanged" : "not confirmed")}.",
+                $"Respuesta {result.StatusCode}; cantidad almacenada {(HasValidationCase ? "sin cambios" : "sin confirmar")}.", !HasValidationCase));
             PersistedOrderCount = await OrderStore.CountAsync();
             RequestStep = 6;
             RequestPhase = HostingProfile.InvalidMessage.Get(Language.Current);
         }
         catch (Exception)
         {
+            TraceEvents.Add(new LabTraceEvent("ERROR", "Order request failed; no successful evidence recorded.", "Falló la solicitud de orden; no se registró evidencia satisfactoria.", true));
             StatusCode = 500;
             StatusText = "Internal Server Error";
             RequestStep = 6;
@@ -302,6 +334,7 @@
         progress = LearningProgress.WithLevel(progress, "junior", viewed, reviewed, completed);
         await JS.InvokeVoidAsync("labProgress.set", LearningProgress.StorageKey, progress);
         LabCompleted = true;
+        TraceEvents.Add(new LabTraceEvent("PROGRESS", "Junior completion saved in browser progress.", "Finalización Junior guardada en el progreso del navegador."));
     }
 
     private static string Serialize<T>(T value) =>

@@ -6,7 +6,9 @@
 @inherits LocalizedComponentBase
 
 <div class="level-lab-page senior-laboratory">
-    <header class="level-lab-header">
+    <LabWorkspace Events="@TraceEvents" IsStaticDemo="@HostingProfile.IsStaticDemo">
+        <HeaderContent>
+<header class="level-lab-header">
         <div>
             <a class="course-back" href="@AppRoutes.Labs">← @T("Laboratories", "Laboratorios")</a>
             <span class="eyebrow">@T("Senior laboratory · capstone", "Laboratorio Senior · integrador")</span>
@@ -19,18 +21,10 @@
             <span>@T("Inspect HTTP responses and durable state before claiming success.", "Inspecciona respuestas HTTP y estado durable antes de afirmar éxito.")</span>
         </aside>
     </header>
-
-    <p class="ai-simulation-notice" role="note">@(HostingProfile.IsStaticDemo
+<p class="ai-simulation-notice" role="note">@(HostingProfile.IsStaticDemo
         ? T("GitHub Pages simulation: the three decisions use browser memory. No HTTP API, SQLite, worker, broker, or provider is running.", "Simulación GitHub Pages: las tres decisiones usan memoria del navegador. No hay API HTTP, SQLite, worker, broker ni proveedor en ejecución.")
         : T("Local server: this exercise calls the running HTTP API and inspects SQLite. Delivery failure is injected only for this exercise; the receipt is local, not a remote notification.", "Servidor local: el ejercicio llama a la API HTTP y comprueba SQLite. El fallo de entrega se inyecta solo aquí; el recibo es local, no una notificación remota."))</p>
-
-    <section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
-        <article><span>01</span><div><strong>@T("Retry without duplicates", "Reintenta sin duplicados")</strong><p>@T("201, replayed 201, changed-body 409, one stored order.", "201, 201 repetido, 409 con cuerpo distinto, una sola orden.")</p></div></article>
-        <article><span>02</span><div><strong>@T("Reject stale changes", "Rechaza cambios obsoletos")</strong><p>@T("One revision advances; the next stale write conflicts.", "Una revisión avanza; la escritura obsoleta entra en conflicto.")</p></div></article>
-        <article><span>03</span><div><strong>@T("Recover the intent", "Recupera la intención")</strong><p>@T("Inject one local failure, retry, and inspect one receipt.", "Inyecta un fallo local, reintenta y comprueba un recibo.")</p></div></article>
-    </section>
-
-    <section class="playground middle-lab-workbench" aria-labelledby="senior-workbench-title">
+            <div class="lab-workspace-intro">
         <div class="playground-heading">
             <div><span class="eyebrow">@T("Functional exercise", "Ejercicio funcional")</span><h2 id="senior-workbench-title">@T("Run the checks in order.", "Ejecuta las comprobaciones en orden.")</h2></div>
             <button type="button" class="middle-lab-reset" disabled="@IsRunning" @onclick="ResetExercise">↻ @T("Restart exercise", "Reiniciar ejercicio")</button>
@@ -39,30 +33,52 @@
         {
             <p class="middle-lab-saved-note">@T("Your earlier completion is saved. This is a fresh practice run.", "Tu finalización anterior está guardada. Esta es una práctica nueva.")</p>
         }
-        <div class="middle-decision-grid">
+
+            </div>
+        </HeaderContent>
+        <JourneyContent>
+            <SeniorLabJourney RetryPassed="@RetryPassed" ConcurrencyPassed="@ConcurrencyPassed" RecoveryPassed="@RecoveryPassed" IsRunning="@IsRunning" ActiveCheck="@ActiveCheck" />
+        </JourneyContent>
+        <ExerciseContent>
+<div class="middle-decision-grid">
             <article>
                 <span class="eyebrow">01 · @T("Retry", "Reintento")</span>
                 <h3>@T("Can the client repeat a lost response safely?", "¿Puede el cliente repetir una respuesta perdida sin duplicar?")</h3>
-                <pre class="middle-evidence-console"><code>@(RetryCheck is null ? T("// Waiting for the first check.", "// Esperando la primera comprobación.") : T(RetryCheck.Detail, RetryCheck.DetailEs ?? RetryCheck.Detail))</code></pre>
+                <p class="lab-result-summary @(RetryCheck is null ? null : RetryCheck.Passed ? "is-passed" : "is-error")">@(RetryCheck is null ? T("Waiting for the first check.", "Esperando la primera comprobación.") : T(RetryCheck.Detail, RetryCheck.DetailEs ?? RetryCheck.Detail))</p>
                 <MiddleLabActionCue Visible="@(!RetryPassed && !IsRunning)" Message="@T("Start here: create and replay one order.", "Empieza aquí: crea y repite una orden.")" />
                 <button type="button" class="button button-primary" disabled="@(IsRunning || RetryPassed)" @onclick="CheckRetry">@(RetryPassed ? T("Retry verified ✓", "Reintento comprobado ✓") : T("Check safe retry", "Comprobar reintento"))</button>
             </article>
             <article>
                 <span class="eyebrow">02 · @T("Concurrency", "Concurrencia")</span>
                 <h3>@T("Will a stale writer replace newer state?", "¿Reemplazará estado nuevo una escritura obsoleta?")</h3>
-                <pre class="middle-evidence-console"><code>@(ConcurrencyCheck is null ? T("// Complete retry evidence first.", "// Completa primero el reintento.") : T(ConcurrencyCheck.Detail, ConcurrencyCheck.DetailEs ?? ConcurrencyCheck.Detail))</code></pre>
+                <p class="lab-result-summary @(ConcurrencyCheck is null ? null : ConcurrencyCheck.Passed ? "is-passed" : "is-error")">@(ConcurrencyCheck is null ? T("Complete retry evidence first.", "Completa primero el reintento.") : T(ConcurrencyCheck.Detail, ConcurrencyCheck.DetailEs ?? ConcurrencyCheck.Detail))</p>
                 <MiddleLabActionCue Visible="@(RetryPassed && !ConcurrencyPassed && !IsRunning)" Message="@T("Next: compare two updates using the same revision.", "Siguiente: compara dos cambios con la misma revisión.")" />
                 <button type="button" class="button button-primary" disabled="@(IsRunning || !RetryPassed || ConcurrencyPassed)" @onclick="CheckConcurrency">@(ConcurrencyPassed ? T("Conflict verified ✓", "Conflicto comprobado ✓") : T("Check revision conflict", "Comprobar conflicto"))</button>
             </article>
             <article>
                 <span class="eyebrow">03 · @T("Recovery", "Recuperación")</span>
                 <h3>@T("Does a failed local delivery leave a recoverable intent?", "¿Un fallo local deja una intención recuperable?")</h3>
-                <pre class="middle-evidence-console"><code>@(RecoveryCheck is null ? T("// Complete concurrency evidence first.", "// Completa primero la concurrencia.") : T(RecoveryCheck.Detail, RecoveryCheck.DetailEs ?? RecoveryCheck.Detail))</code></pre>
+                <p class="lab-result-summary @(RecoveryCheck is null ? null : RecoveryCheck.Passed ? "is-passed" : "is-error")">@(RecoveryCheck is null ? T("Complete concurrency evidence first.", "Completa primero la concurrencia.") : T(RecoveryCheck.Detail, RecoveryCheck.DetailEs ?? RecoveryCheck.Detail))</p>
                 <MiddleLabActionCue Visible="@(ConcurrencyPassed && !RecoveryPassed && !IsRunning)" Message="@T("Next: inject one failure and inspect the retry.", "Siguiente: inyecta un fallo y comprueba el reintento.")" />
                 <button type="button" class="button button-primary" disabled="@(IsRunning || !ConcurrencyPassed || RecoveryPassed)" @onclick="CheckRecovery">@(RecoveryPassed ? T("Recovery verified ✓", "Recuperación comprobada ✓") : T("Check local recovery", "Comprobar recuperación local"))</button>
             </article>
         </div>
-        <section class="lab-checks" aria-label="@T("Capstone evidence", "Evidencia integradora")">
+
+        </ExerciseContent>
+        <ReferenceContent>
+<section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
+        <article><span>01</span><div><strong>@T("Retry without duplicates", "Reintenta sin duplicados")</strong><p>@T("201, replayed 201, changed-body 409, one stored order.", "201, 201 repetido, 409 con cuerpo distinto, una sola orden.")</p></div></article>
+        <article><span>02</span><div><strong>@T("Reject stale changes", "Rechaza cambios obsoletos")</strong><p>@T("One revision advances; the next stale write conflicts.", "Una revisión avanza; la escritura obsoleta entra en conflicto.")</p></div></article>
+        <article><span>03</span><div><strong>@T("Recover the intent", "Recupera la intención")</strong><p>@T("Inject one local failure, retry, and inspect one receipt.", "Inyecta un fallo local, reintenta y comprueba un recibo.")</p></div></article>
+    </section>
+
+<section class="lab-takeaway">
+        <div><span class="eyebrow">@T("What a Senior developer should defend", "Qué debe defender un desarrollador Senior")</span><h2>@T("State the guarantee and its boundary.", "Declara la garantía y su límite.")</h2></div>
+        <p>@T("Explain why a replay is safe, which update must conflict, and how a durable local intent survives one injected failure. A local receipt is not proof of remote delivery or Azure availability.", "Explica por qué un reintento es seguro, qué cambio debe fallar y cómo una intención local durable sobrevive a un fallo inyectado. Un recibo local no demuestra entrega remota ni disponibilidad Azure.")</p>
+    </section>
+        </ReferenceContent>
+        <VerificationContent>
+            <section class="lab-checks" aria-label="@T("Capstone evidence", "Evidencia integradora")">
             <div><span class="eyebrow">@T("Verification", "Comprobación")</span><h3>@T("Senior capstone evidence", "Evidencia integradora Senior")</h3></div>
             <ul>
                 <li class="@(RetryPassed ? "passed" : null)"><span>@(RetryPassed ? "✓" : "○")</span> @T("One intent produces one order.", "Una intención produce una orden.")</li>
@@ -75,13 +91,9 @@
                 <button type="button" class="button button-primary" disabled="@(IsRunning || !RecoveryPassed || RunCompleted)" @onclick="CompleteLab">@(RunCompleted ? T("Laboratory completed ✓", "Laboratorio completado ✓") : T("Complete Senior laboratory", "Completar laboratorio Senior"))</button>
             </div>
         </section>
-    </section>
-    <section class="lab-takeaway">
-        <div><span class="eyebrow">@T("What a Senior developer should defend", "Qué debe defender un desarrollador Senior")</span><h2>@T("State the guarantee and its boundary.", "Declara la garantía y su límite.")</h2></div>
-        <p>@T("Explain why a replay is safe, which update must conflict, and how a durable local intent survives one injected failure. A local receipt is not proof of remote delivery or Azure availability.", "Explica por qué un reintento es seguro, qué cambio debe fallar y cómo una intención local durable sobrevive a un fallo inyectado. Un recibo local no demuestra entrega remota ni disponibilidad Azure.")</p>
-    </section>
+        </VerificationContent>
+    </LabWorkspace>
 </div>
-
 @code {
     private SeniorLabCheck? RetryCheck;
     private SeniorLabCheck? ConcurrencyCheck;
@@ -89,6 +101,8 @@
     private bool SavedCompletion;
     private bool RunCompleted;
     private bool IsRunning;
+    private string? ActiveCheck;
+    private readonly List<LabTraceEvent> TraceEvents = [];
     private bool RetryPassed => RetryCheck?.Passed == true;
     private bool ConcurrencyPassed => ConcurrencyCheck?.Passed == true;
     private bool RecoveryPassed => RecoveryCheck?.Passed == true;
@@ -107,24 +121,60 @@
     {
         if (IsRunning) return;
         IsRunning = true;
-        try { RetryCheck = await EvidenceService.CheckRetryAsync(); }
-        finally { IsRunning = false; }
+        ActiveCheck = "retry";
+        StateHasChanged();
+        try
+        {
+            await AppendTrace(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP", HostingProfile.IsStaticDemo ? "Starting the browser-only retry walkthrough." : "Starting the local retry check.", HostingProfile.IsStaticDemo ? "Iniciando el recorrido de reintento en navegador." : "Iniciando la comprobación local de reintento."));
+            RetryCheck = await EvidenceService.CheckRetryAsync(trace: AppendTrace);
+            await LogResult(RetryCheck);
+        }
+        catch (Exception)
+        {
+            RetryCheck = new(false, "The retry check stopped unexpectedly.", DetailEs: "La comprobación de reintento se detuvo inesperadamente.");
+            await LogResult(RetryCheck);
+        }
+        finally { ActiveCheck = null; IsRunning = false; }
     }
 
     private async Task CheckConcurrency()
     {
         if (IsRunning || !RetryPassed || RetryCheck?.OrderId is not { } orderId) return;
         IsRunning = true;
-        try { ConcurrencyCheck = await EvidenceService.CheckConcurrencyAsync(orderId); }
-        finally { IsRunning = false; }
+        ActiveCheck = "concurrency";
+        StateHasChanged();
+        try
+        {
+            await AppendTrace(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP", "Starting the revision conflict check.", "Iniciando la comprobación del conflicto de revisión."));
+            ConcurrencyCheck = await EvidenceService.CheckConcurrencyAsync(orderId, trace: AppendTrace);
+            await LogResult(ConcurrencyCheck);
+        }
+        catch (Exception)
+        {
+            ConcurrencyCheck = new(false, "The concurrency check stopped unexpectedly.", DetailEs: "La comprobación de concurrencia se detuvo inesperadamente.");
+            await LogResult(ConcurrencyCheck);
+        }
+        finally { ActiveCheck = null; IsRunning = false; }
     }
 
     private async Task CheckRecovery()
     {
         if (IsRunning || !ConcurrencyPassed || RetryCheck?.OrderId is not { } orderId) return;
         IsRunning = true;
-        try { RecoveryCheck = await EvidenceService.CheckRecoveryAsync(orderId); }
-        finally { IsRunning = false; }
+        ActiveCheck = "recovery";
+        StateHasChanged();
+        try
+        {
+            await AppendTrace(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "LOCAL", "Starting the controlled recovery check.", "Iniciando la comprobación de recuperación controlada."));
+            RecoveryCheck = await EvidenceService.CheckRecoveryAsync(orderId, trace: AppendTrace);
+            await LogResult(RecoveryCheck);
+        }
+        catch (Exception)
+        {
+            RecoveryCheck = new(false, "The recovery check stopped unexpectedly.", DetailEs: "La comprobación de recuperación se detuvo inesperadamente.");
+            await LogResult(RecoveryCheck);
+        }
+        finally { ActiveCheck = null; IsRunning = false; }
     }
 
     private async Task CompleteLab()
@@ -143,6 +193,7 @@
             LearningProgress.WithLevel(progress, "senior", viewed, reviewed, completed));
         SavedCompletion = true;
         RunCompleted = true;
+        await AppendTrace(new LabTraceEvent("PROGRESS", "Senior laboratory completion recorded in browser progress.", "La finalización del laboratorio Senior se guardó en el progreso del navegador."));
     }
 
     private void ResetExercise()
@@ -152,5 +203,15 @@
         ConcurrencyCheck = null;
         RecoveryCheck = null;
         RunCompleted = false;
+        ActiveCheck = null;
+        TraceEvents.Clear();
     }
+
+    private Task LogResult(SeniorLabCheck result) => AppendTrace(new LabTraceEvent("RESULT", result.Passed ? "Check passed; see the result card for the verified guarantee." : "Check failed; see the result card before retrying.", result.Passed ? "La comprobación pasó; consulta la tarjeta para ver la garantía verificada." : "La comprobación falló; consulta la tarjeta antes de reintentar.", !result.Passed));
+
+    private Task AppendTrace(LabTraceEvent entry) => InvokeAsync(() =>
+    {
+        TraceEvents.Add(entry);
+        StateHasChanged();
+    });
 }

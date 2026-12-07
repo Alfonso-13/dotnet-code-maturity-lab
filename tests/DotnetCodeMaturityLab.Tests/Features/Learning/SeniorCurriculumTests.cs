@@ -23,7 +23,7 @@ public sealed class SeniorCurriculumTests
     }
 
     [Fact]
-    public void PlannedModules_HaveFiveBilingualOutcomesAndTwoInterviewPrompts()
+    public void PlannedModules_HaveFiveBilingualOutcomesAndMatchingInterviewPrompts()
     {
         foreach (var module in SeniorCurriculum.Modules)
         {
@@ -40,7 +40,8 @@ public sealed class SeniorCurriculumTests
                 AssertLocalized(perspective.Label);
                 AssertLocalized(perspective.Outcome);
             });
-            Assert.Equal(2, module.InterviewQuestions.Count);
+            Assert.Equal(module.Slug == "azure-escalabilidad" ? 3 : 2,
+                module.InterviewQuestions.Count);
             Assert.All(module.InterviewQuestions, AssertLocalized);
         }
     }

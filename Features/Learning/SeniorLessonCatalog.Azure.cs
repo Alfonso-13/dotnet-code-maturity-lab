@@ -13,12 +13,13 @@ public static partial class SeniorLessonCatalog
                 // Bound tags to operation and outcome; do not record order data.
                 """, "good-practice"),
             Code("ScalingDecision.md", T(language, "BEFORE CHOOSING AZURE · DESIGN", "ANTES DE ELEGIR AZURE · DISEÑO"), """
-                Measure latency under load, throughput, CPU, memory,
-                database lock waits, and recovery time.
+                Local probe: 20 verified scenarios with 1 vs 4 clients.
+                Throughput stayed near 4.4 scenarios/s; concurrent p95 varied.
+                Next: inspect DB waits, CPU, and traces before choosing Azure.
                 Define an availability target and a monthly cost ceiling.
                 """),
-            "A scaling choice needs a baseline. This repository has local instrumentation, not a measured Azure workload.",
-            "Una opción de escala necesita una línea base. Este repositorio tiene instrumentación local, no carga medida en Azure."),
+            "Two small local runs show similar throughput with one and four clients, but variable tail latency. They do not identify a cause or measure Azure.",
+            "Dos pruebas locales pequeñas muestran throughput similar con uno y cuatro clientes, pero latencia extrema variable. No identifican la causa ni miden Azure."),
         Step("azure-escalabilidad", 1, language,
             Code("ScalingOptions.md", T(language, "OPTIONS · DESIGN", "OPCIONES · DISEÑO"), """
                 Larger instance: simple, but one failure domain remains.
@@ -67,6 +68,7 @@ public static partial class SeniorLessonCatalog
                     (await client.GetAsync("/health/ready")).StatusCode);
                 """, "good-practice"),
             Code("AzureEvidence.md", T(language, "NOT YET DEMONSTRATED", "AÚN NO DEMOSTRADO"), """
+                Local HTTP/SQLite: sequential and concurrent probes recorded.
                 No Azure deployment, load balancer, shared database,
                 distributed lease, rollout, rollback, or failover test exists.
                 GitHub Pages runs a static browser simulation only.

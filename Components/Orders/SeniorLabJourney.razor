@@ -1,0 +1,37 @@
+@inherits LocalizedComponentBase
+@using DotnetCodeMaturityLab.Features.Orders
+@inject LabHostingProfile HostingProfile
+
+<section class="request-journey senior-lab-flow" aria-label="@T("Order execution journey", "Recorrido de ejecución de la orden")" aria-busy="@IsRunning">
+    <header>
+        <div><span class="eyebrow">@T("Behind each check", "Detrás de cada comprobación")</span><strong>@CurrentStep</strong></div>
+        <span class="database-counter">@(HostingProfile.IsStaticDemo ? T("BROWSER SIMULATION", "SIMULACIÓN EN NAVEGADOR") : T("LOCAL HTTP + SQLITE", "HTTP + SQLITE LOCAL"))</span>
+    </header>
+    <div class="request-journey-track">
+        <article class="@(RetryPassed ? "done" : ActiveCheck == "retry" ? "active" : null)" title="@T("Create, replay the same key, reject a changed body, and read one stored order.", "Crea, repite la misma clave, rechaza un cuerpo cambiado y lee una sola orden guardada.")"><span>01</span><strong>@(HostingProfile.IsStaticDemo ? T("Client → browser service", "Cliente → servicio navegador") : T("Client → Orders API", "Cliente → API de órdenes"))</strong><small>@(RetryPassed ? HostingProfile.IsStaticDemo ? T("Replay and 409 represented", "Reintento y 409 representados") : T("201 → replay 201 → changed-body 409", "201 → replay 201 → cuerpo distinto 409") : T("Same intent, one order", "Una intención, una orden"))</small></article>
+        <i class="lab-flow-connector @(RetryPassed ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@(ConcurrencyPassed ? "done" : ActiveCheck == "concurrency" ? "active" : null)" title="@T("Compare the expected revision before saving a change.", "Compara la revisión esperada antes de guardar un cambio.")"><span>02</span><strong>@T("Revision → storage", "Revisión → persistencia")</strong><small>@(ConcurrencyPassed ? HostingProfile.IsStaticDemo ? T("Conflict represented in memory", "Conflicto representado en memoria") : T("PATCH 200 · stale PATCH 409", "PATCH 200 · PATCH obsoleto 409") : T("Protect newer state", "Protege el estado nuevo"))</small></article>
+        <i class="lab-flow-connector @(ConcurrencyPassed ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@(RecoveryPassed ? "done" : ActiveCheck == "recovery" ? "active" : null)" title="@(HostingProfile.IsStaticDemo ? T("The browser illustrates a failed attempt and a retry without a durable Outbox.", "El navegador ilustra un fallo y un reintento sin Outbox durable.") : T("A committed Outbox intent survives one injected local failure and is retried.", "Una intención Outbox guardada sobrevive a un fallo local inyectado y se reintenta."))"><span>03</span><strong>@(HostingProfile.IsStaticDemo ? T("Simulated retry", "Reintento simulado") : T("Outbox → local receipt", "Outbox → recibo local"))</strong><small>@(RecoveryPassed ? HostingProfile.IsStaticDemo ? T("Failure and retry illustrated", "Fallo y reintento ilustrados") : T("Failure → retry → one local receipt", "Fallo → reintento → un recibo local") : T("No remote delivery claim", "Sin afirmar entrega remota"))</small></article>
+    </div>
+    <p class="lab-flow-explanation">@T("The moving dots explain the verified sequence. The response panels below contain the check result; this animation is not a live trace or proof of remote delivery.", "Los puntos en movimiento explican la secuencia verificada. Los paneles inferiores contienen el resultado; esta animación no es una traza en vivo ni prueba de entrega remota.")</p>
+</section>
+
+@code {
+    [Parameter] public bool RetryPassed { get; set; }
+    [Parameter] public bool ConcurrencyPassed { get; set; }
+    [Parameter] public bool RecoveryPassed { get; set; }
+    [Parameter] public bool IsRunning { get; set; }
+    [Parameter] public string? ActiveCheck { get; set; }
+
+    private string CurrentStep => ActiveCheck switch
+    {
+        "retry" => T("Checking HTTP idempotency and saved order", "Comprobando idempotencia HTTP y orden guardada"),
+        "concurrency" => T("Checking revision conflict", "Comprobando conflicto de revisión"),
+        "recovery" => T("Checking injected failure and local recovery", "Comprobando fallo inyectado y recuperación local"),
+        _ when RecoveryPassed => T("All three boundaries verified", "Tres límites comprobados"),
+        _ when ConcurrencyPassed => T("Next: inspect the recoverable intent", "Siguiente: revisa la intención recuperable"),
+        _ when RetryPassed => T("Next: reject a stale update", "Siguiente: rechaza un cambio obsoleto"),
+        _ => T("Start with a safe repeated request", "Comienza con una solicitud repetida segura")
+    };
+}

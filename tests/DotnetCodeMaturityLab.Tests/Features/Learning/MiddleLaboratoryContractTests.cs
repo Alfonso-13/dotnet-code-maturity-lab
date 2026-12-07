@@ -21,7 +21,7 @@ public sealed class MiddleLaboratoryContractTests
         Assert.Contains("HasArchitectureEvidence && HasIntegrationEvidence && HasAiEvidence", source, StringComparison.Ordinal);
         Assert.Contains("LearningLevelCatalog.Get(\"middle\").LabCompletionSlug", source, StringComparison.Ordinal);
         Assert.Contains("LearningProgress.WithLevel(progress, \"middle\"", source, StringComparison.Ordinal);
-        Assert.Contains("EvidenceService.VerifyAsync()", source, StringComparison.Ordinal);
+        Assert.Contains("EvidenceService.VerifyAsync(trace: AppendTrace)", source, StringComparison.Ordinal);
         Assert.Contains("AiSuggestionService.SuggestAsync(", source, StringComparison.Ordinal);
         Assert.Contains("HostingProfile.IsStaticDemo", source, StringComparison.Ordinal);
         Assert.Contains("<MiddleLabCodeReview />", source, StringComparison.Ordinal);

@@ -20,7 +20,7 @@ public sealed class OrderEndpointsTests
     [InlineData("/roadmap", "Senior")]
     [InlineData("/learn/senior/idempotency", "Idempotency")]
     [InlineData("/learn/senior/ai-operations", "AI operations")]
-    [InlineData("/interview/senior", "20 questions")]
+    [InlineData("/interview/senior", "21 questions")]
     [InlineData("/labs/senior", "Operate the order flow")]
     public async Task SeniorRoutes_RenderAvailableContent(string route, string expectedText)
     {

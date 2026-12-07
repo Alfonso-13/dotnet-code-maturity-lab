@@ -6,7 +6,7 @@
 
 <PageTitle>@(IsInterviewAvailable ? T($"{InterviewContent.Definition.Label} interview", $"Entrevista {InterviewContent.Definition.Label}") : T("Prepare for interview", "Prepárate para la entrevista")) | .NET Code Maturity Lab</PageTitle>
 
-<div class="interview-page @InterviewPageClass">
+<div class="interview-page @InterviewPageClass" data-catalog-entrance="interview">
 @if (string.IsNullOrWhiteSpace(Level))
 {
     <header class="interview-hero interview-catalog-hero catalog-entrance-heading">

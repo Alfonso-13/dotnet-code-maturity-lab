@@ -1,0 +1,47 @@
+@using DotnetCodeMaturityLab.Features.Orders
+@inherits LocalizedComponentBase
+
+<section class="lab-workspace-frame @(LogCollapsed ? "log-collapsed" : null)" style="--lab-log-width: @(LogWidth)%">
+    <div class="lab-workspace-top">
+        @HeaderContent
+        @JourneyContent
+    </div>
+    <div class="lab-workspace-body">
+        <div class="lab-workspace-exercise" aria-label="@T("Exercise workspace", "Área de ejercicio")">
+            @ExerciseContent
+            @if (ReferenceContent is not null)
+            {
+                <details class="lab-workspace-reference">
+                    <summary>@T("Review code and learning notes", "Revisar código y notas de aprendizaje")</summary>
+                    @ReferenceContent
+                </details>
+            }
+        </div>
+        @if (!LogCollapsed)
+        {
+            <LabTraceConsole Events="@Events" IsStaticDemo="@IsStaticDemo" OnToggleCollapsed="ToggleLog" LogWidth="@LogWidth" OnWidthChanged="ChangeLogWidth" />
+        }
+    </div>
+    <div class="lab-workspace-bottom">
+        @VerificationContent
+        @if (LogCollapsed)
+        {
+            <button type="button" class="lab-log-restore" @onclick="ToggleLog">@T("Show execution log", "Mostrar registro de ejecución")</button>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment HeaderContent { get; set; } = null!;
+    [Parameter] public RenderFragment? JourneyContent { get; set; }
+    [Parameter, EditorRequired] public RenderFragment ExerciseContent { get; set; } = null!;
+    [Parameter] public RenderFragment? ReferenceContent { get; set; }
+    [Parameter, EditorRequired] public RenderFragment VerificationContent { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyList<LabTraceEvent> Events { get; set; } = [];
+    [Parameter] public bool IsStaticDemo { get; set; }
+
+    private bool LogCollapsed;
+    private int LogWidth = 30;
+    private void ToggleLog() => LogCollapsed = !LogCollapsed;
+    private void ChangeLogWidth(int width) => LogWidth = Math.Clamp(width, 20, 50);
+}

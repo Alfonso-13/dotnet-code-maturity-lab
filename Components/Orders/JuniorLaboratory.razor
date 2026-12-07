@@ -3,24 +3,17 @@
 @inject LabHostingProfile HostingProfile
 @inherits LocalizedComponentBase
 
-<div class="level-lab-page">
-    <header class="level-lab-header">
-        <div>
-            <a class="course-back" href="@AppRoutes.Labs">← @T("Laboratories", "Laboratorios")</a>
-            <span class="eyebrow">@T("Junior laboratory · capstone", "Laboratorio Junior · integrador")</span>
-            <h1 class="page-title page-title--task">@T("Create an order that protects its contract.", "Crea una orden que proteja su contrato.")</h1>
-            <p>@(HostingProfile.IsStaticDemo
-                ? T("GitHub Pages simulation: apply the same order rules in browser memory and inspect a simulated HTTP response.", "Simulación de GitHub Pages: aplica las mismas reglas de órdenes en memoria del navegador e inspecciona una respuesta HTTP simulada.")
-                : T("Send a real HTTP request to the local API, persist through EF Core and SQLite, and inspect the response.", "Envía una solicitud HTTP real a la API local, persiste mediante EF Core y SQLite e inspecciona la respuesta."))</p>
-        </div>
-        <aside class="lab-mission">
-            <small>@T("Mission", "Misión")</small>
-            <strong>@T("Get a 201 and trigger a controlled 400.", "Obtén un 201 y provoca un 400 controlado.")</strong>
-            <span>@T("Complete both paths to record the evidence in this browser.", "Completa ambos caminos para registrar la evidencia en este navegador.")</span>
-        </aside>
-    </header>
-
-    <section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
+<div class="level-lab-page junior-laboratory">
+    <div class="junior-lab-tabs" role="group" aria-label="@T("Junior exercises", "Ejercicios Junior")">
+        <a class="course-back" href="@AppRoutes.Labs">← @T("Laboratories", "Laboratorios")</a>
+        <button type="button" aria-pressed="@(ActiveExercise == "order")" class="@(ActiveExercise == "order" ? "active" : null)" @onclick='() => ActiveExercise = "order"'>@T("Order", "Orden")</button>
+        <button type="button" aria-pressed="@(ActiveExercise == "ai")" class="@(ActiveExercise == "ai" ? "active" : null)" @onclick='() => ActiveExercise = "ai"'>@T("Junior AI", "IA Junior")</button>
+        <span>@T("Junior laboratory", "Laboratorio Junior")</span>
+    </div>
+    <div class="junior-lab-panel" style="display:@(ActiveExercise == "order" ? "block" : "none")">
+        <CreateOrderPlayground>
+            <ReferenceContent>
+<section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
         <article><span>01</span><div><strong>@T("Protect the domain", "Protege el dominio")</strong><p>@(HostingProfile.IsStaticDemo
             ? T("The in-browser service generates the Id and subtotal; the simulated response is labeled below.", "El servicio en el navegador genera Id y subtotal; la respuesta simulada se identifica abajo.")
             : T("The server generates the Id and subtotal; the client only chooses product, quantity, and price.", "El servidor genera Id y subtotal; el cliente solo decide producto, cantidad y precio."))</p></div></article>
@@ -30,7 +23,8 @@
         <article><span>03</span><div><strong>@T("Verify and assist", "Comprueba y asiste")</strong><p>@T("Verify the order result, then request an AI suggestion without changing the order automatically. The configured runtime identifies whether AI is real or simulated.", "Comprueba el resultado de la orden y después solicita una sugerencia IA sin modificar la orden automáticamente. El entorno configurado identifica si IA es real o simulada.")</p></div></article>
     </section>
 
-    <section class="lab-code-section" aria-labelledby="lab-code-title">
+
+<section class="lab-code-section" aria-labelledby="lab-code-title">
         <header><span class="eyebrow">@T("Before and after", "Antes y después")</span><h2 id="lab-code-title">@T("From a fragile endpoint to a verifiable flow.", "Del endpoint frágil a un flujo comprobable.")</h2></header>
         <div class="code-compare-grid lesson-dual-code final-code-review">
             <CSharpCodeWindow FileName="OrderEndpoint.Before.cs" Label="@T("Deficient code", "Código deficiente")" CssClass="bad-practice review-code" PlainCode="@BeforeCode" />
@@ -38,16 +32,21 @@
         </div>
     </section>
 
-    <CreateOrderPlayground />
-    <AiOrderAssistantPlayground />
 
-    <section class="lab-takeaway">
+<section class="lab-takeaway">
         <div><span class="eyebrow">@T("What a Junior should be able to defend", "Qué debe defender un Junior")</span><h2>@T("Returning JSON is not enough: explain who controls each value and how the rule is verified.", "No basta con devolver JSON: explica quién controla cada dato y cómo compruebas la regla.")</h2></div>
         <p>@T("An interviewer may ask you to justify the DTO, the 201 status, early validation, persistence, tests, and why an LLM suggestion must cross a validated server boundary before a person uses it.", "Un entrevistador puede pedirte justificar el DTO, el código 201, la validación previa, persistencia, pruebas y por qué una sugerencia de un LLM debe cruzar una frontera validada en el servidor antes de que una persona la use.")</p>
     </section>
-</div>
 
+            </ReferenceContent>
+        </CreateOrderPlayground>
+    </div>
+    <div class="junior-lab-panel" style="display:@(ActiveExercise == "ai" ? "block" : "none")">
+        <AiOrderAssistantPlayground />
+    </div>
+</div>
 @code {
+    private string ActiveExercise = "order";
     private string BeforeCode => T(BeforeCodeEn, BeforeCodeEs);
     private string AfterCode => T(AfterCodeEn, AfterCodeEs);
 

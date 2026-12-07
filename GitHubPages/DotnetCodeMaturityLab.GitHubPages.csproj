@@ -36,12 +36,14 @@
     <Compile Include="..\Features\Orders\InMemoryOrderStore.cs" Link="Features\Orders\InMemoryOrderStore.cs" />
     <Compile Include="..\Features\Orders\StaticOrderLabTransport.cs" Link="Features\Orders\StaticOrderLabTransport.cs" />
     <Compile Include="..\Features\Orders\LabHostingProfile.cs" Link="Features\Orders\LabHostingProfile.cs" />
+    <Compile Include="..\Features\Orders\LabTraceEvent.cs" Link="Features\Orders\LabTraceEvent.cs" />
     <Compile Include="..\Features\Orders\MiddleLabCodeExamples.cs" Link="Features\Orders\MiddleLabCodeExamples.cs" />
     <Compile Include="..\Features\Orders\IMiddleLabEvidenceService.cs" Link="Features\Orders\IMiddleLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\StaticMiddleLabEvidenceService.cs" Link="Features\Orders\StaticMiddleLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\ISeniorLabEvidenceService.cs" Link="Features\Orders\ISeniorLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\StaticSeniorLabEvidenceService.cs" Link="Features\Orders\StaticSeniorLabEvidenceService.cs" />
     <Compile Include="..\Features\Orders\Order.cs" Link="Features\Orders\Order.cs" />
+    <Compile Include="..\Features\Azure\*.cs" Link="Features\Azure\%(Filename)%(Extension)" />
 
     <Content Include="..\wwwroot\app.css" Link="wwwroot\app.css" />
     <Content Include="..\wwwroot\styles\*.css" Link="wwwroot\styles\%(Filename)%(Extension)" />
@@ -49,6 +51,9 @@
     <Content Include="..\wwwroot\sync-page-title.js" Link="wwwroot\sync-page-title.js" />
     <Content Include="..\wwwroot\lab-progress.js" Link="wwwroot\lab-progress.js" />
     <Content Include="..\wwwroot\section-reveal.js" Link="wwwroot\section-reveal.js" />
+    <Content Include="..\wwwroot\catalog-entrance.js" Link="wwwroot\catalog-entrance.js" />
+    <Content Include="..\wwwroot\lab-workspace.js" Link="wwwroot\lab-workspace.js" />
+    <Content Include="..\wwwroot\azure-canvas.js" Link="wwwroot\azure-canvas.js" />
     <Content Include="..\wwwroot\history-timeline.js" Link="wwwroot\history-timeline.js" />
     <Content Include="..\wwwroot\robots.txt" Link="wwwroot\robots.txt" />
     <Content Include="..\wwwroot\site.webmanifest" Link="wwwroot\site.webmanifest" />

@@ -8,16 +8,17 @@
         <span class="database-counter">@EvidenceCount / 3 @T("evidence checks", "evidencias")</span>
     </header>
     <div class="request-journey-track">
-        <article class="@JourneyClass(1)"><span>01</span><strong>@T("Ports", "Puertos")</strong><small>SOLID + DI</small></article>
-        <i aria-hidden="true">→</i>
-        <article class="@JourneyClass(2)"><span>02</span><strong>@(HostingProfile.IsStaticDemo ? T("Demo", "Demo") : "HTTP")</strong><small>@(HostingProfile.IsStaticDemo ? T("Simulated flow", "Flujo simulado") : T("Integration check", "Comprobación de integración"))</small></article>
-        <i aria-hidden="true">→</i>
-        <article class="@JourneyClass(3)"><span>03</span><strong>@T("Persistence", "Persistencia")</strong><small>@(HostingProfile.IsStaticDemo ? T("Browser memory", "Memoria del navegador") : "SQLite + EF Core")</small></article>
-        <i aria-hidden="true">→</i>
-        <article class="@JourneyClass(4)"><span>04</span><strong>AI</strong><small>@T("Provider → review", "Proveedor → revisión")</small></article>
-        <i aria-hidden="true">→</i>
-        <article class="@JourneyClass(5)"><span>05</span><strong>@T("Evidence", "Evidencia")</strong><small>@T("Reviewable result", "Resultado revisable")</small></article>
+        <article class="@JourneyClass(1)" title="@T("The application declares ports; composition selects adapters.", "La aplicación declara puertos; la composición elige adaptadores.")"><span>01</span><strong>@T("Ports", "Puertos")</strong><small>@(HasArchitectureEvidence ? T("Constructor ports selected", "Puertos de constructor elegidos") : T("Choose the dependency boundary", "Elige el límite de dependencia"))</small></article>
+        <i class="lab-flow-connector @(HasArchitectureEvidence ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@JourneyClass(2)" title="@(HostingProfile.IsStaticDemo ? T("The browser service creates and validates an order without HTTP.", "El servicio del navegador crea y valida una orden sin HTTP.") : T("The HTTP check posts a valid order and rejects invalid input.", "La comprobación HTTP crea una orden válida y rechaza datos inválidos."))"><span>02</span><strong>@(HostingProfile.IsStaticDemo ? T("Demo", "Demo") : "HTTP")</strong><small>@(HasIntegrationEvidence ? HostingProfile.IsStaticDemo ? T("Browser create · invalid rejected", "Creación simulada · inválida rechazada") : T("201 created · 400 rejected", "201 creada · 400 rechazada") : HostingProfile.IsStaticDemo ? T("Browser simulation", "Simulación navegador") : T("Running API", "API en ejecución"))</small></article>
+        <i class="lab-flow-connector @(HasIntegrationEvidence ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@JourneyClass(3)" title="@T("The readback confirms the saved order state in the current host.", "La lectura confirma el estado de la orden guardada en el host actual.")"><span>03</span><strong>@T("Persistence", "Persistencia")</strong><small>@(HasIntegrationEvidence ? HostingProfile.IsStaticDemo ? T("Browser readback verified", "Lectura en navegador comprobada") : T("SQLite readback verified", "Lectura SQLite comprobada") : HostingProfile.IsStaticDemo ? T("Browser memory", "Memoria del navegador") : "SQLite + EF Core")</small></article>
+        <i class="lab-flow-connector @(HasIntegrationEvidence ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@JourneyClass(4)" title="@T("The configured AI adapter returns a suggestion for human review.", "El adaptador IA configurado devuelve una sugerencia para revisión humana.")"><span>04</span><strong>AI</strong><small>@(HasAiEvidence ? T("Suggestion needs review", "Sugerencia requiere revisión") : T("Provider or labeled simulation", "Proveedor o simulación marcada"))</small></article>
+        <i class="lab-flow-connector @(HasAiEvidence ? "ready" : null)" aria-hidden="true">→</i>
+        <article class="@JourneyClass(5)" title="@T("AI does not mutate the stored order.", "La IA no modifica la orden guardada.")"><span>05</span><strong>@T("Evidence", "Evidencia")</strong><small>@(HasAiEvidence ? T("No order mutation", "Orden sin cambios") : T("Reviewable result", "Resultado revisable"))</small></article>
     </div>
+    <p class="lab-flow-explanation">@FlowExplanation</p>
 </section>
 
 @code {
@@ -25,6 +26,18 @@
     [Parameter] public string CurrentPhase { get; set; } = string.Empty;
     [Parameter] public int EvidenceCount { get; set; }
     [Parameter] public int JourneyStep { get; set; }
+    [Parameter] public bool HasArchitectureEvidence { get; set; }
+    [Parameter] public bool HasIntegrationEvidence { get; set; }
+    [Parameter] public bool HasAiEvidence { get; set; }
 
     private string JourneyClass(int step) => JourneyStep > step ? "done" : JourneyStep == step ? "active" : string.Empty;
+    private string FlowExplanation => !HasArchitectureEvidence
+        ? T("Choose application-owned ports first. The service locator branch stops the flow because dependencies stay hidden.", "Primero elige puertos de la aplicación. La rama service locator detiene el flujo porque oculta dependencias.")
+        : !HasIntegrationEvidence
+            ? HostingProfile.IsStaticDemo
+                ? T("Next, the browser simulation creates, validates, and reads back the order in memory. The console below states exactly what ran.", "Después, la simulación crea, valida y lee la orden en memoria del navegador. La consola inferior indica exactamente qué se ejecutó.")
+                : T("Next, the check follows the order through HTTP and SQLite readback. The console below reports the actual result.", "Después, la comprobación sigue la orden por HTTP y la lectura SQLite. La consola inferior informa el resultado real.")
+            : !HasAiEvidence
+                ? T("HTTP and persistence are confirmed. Now inspect the AI suggestion; it must require review and leave the order unchanged.", "HTTP y persistencia están comprobados. Ahora revisa la sugerencia IA; debe requerir revisión y dejar la orden sin cambios.")
+                : T("The three checks passed. The animated packets illustrate the verified path; they are not a live distributed trace.", "Las tres comprobaciones pasaron. Los puntos animados ilustran la ruta verificada; no son una traza distribuida en vivo.");
 }

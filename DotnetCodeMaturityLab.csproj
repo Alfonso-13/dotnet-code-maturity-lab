@@ -7,7 +7,7 @@
     <UseAppHost>false</UseAppHost>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <UserSecretsId>dotnet-code-maturity-lab-local-jwt</UserSecretsId>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;GitHubPages\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;GitHubPages\**;tools\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

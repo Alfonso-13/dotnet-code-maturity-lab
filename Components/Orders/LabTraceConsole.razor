@@ -1,0 +1,82 @@
+@using DotnetCodeMaturityLab.Features.Orders
+@inject IJSRuntime JS
+@inherits LocalizedComponentBase
+
+<section class="lab-trace" aria-label="@T("Execution log", "Registro de ejecución")">
+    <header>
+        <div><span class="eyebrow">@T("Execution log", "Registro de ejecución")</span><strong>@T("Operations and evidence", "Operaciones y evidencia")</strong></div>
+        <button type="button" class="lab-trace-icon" title="@T("Collapse log", "Contraer registro")" aria-label="@T("Collapse log", "Contraer registro")" @onclick="OnToggleCollapsed">◧</button>
+    </header>
+    <div class="lab-trace-toolbar">
+        <label>@T("Filter", "Filtrar") <select @bind="Filter"><option value="all">@T("All", "Todos")</option><option value="REAL">@T("Real", "Real")</option><option value="SIMULATION">@T("Simulated", "Simulado")</option><option value="EDUCATIONAL">@T("Educational", "Educativo")</option><option value="RESULT">@T("Results", "Resultados")</option></select></label>
+        <button type="button" @onclick="CopyVisible" aria-label="@T("Copy visible events", "Copiar eventos visibles")">@T("Copy", "Copiar")</button>
+        <button type="button" @onclick="ClearView" aria-label="@T("Clear visible log", "Limpiar registro visible")">@T("Clear", "Limpiar")</button>
+    </div>
+    <label class="lab-trace-width">@T("Log width", "Ancho del registro") <input type="range" min="20" max="50" step="1" value="@LogWidth" @oninput="UpdateWidth" /></label>
+    <ol class="lab-trace-lines" @ref="Lines" aria-live="polite" aria-relevant="additions text">
+        @if (!VisibleEvents.Any())
+        {
+            <li class="lab-trace-empty">@T("Run a check to see its events. Clearing this view never changes the evidence.", "Ejecuta una comprobación para ver sus eventos. Limpiar esta vista nunca cambia la evidencia.")</li>
+        }
+        @foreach (var entry in VisibleEvents)
+        {
+            <li class="@(entry.IsError ? "is-error" : null)">
+                <time datetime="@entry.RecordedAtUtc.ToString("O")">@entry.RecordedAtUtc.ToLocalTime().ToString("HH:mm:ss")</time>
+                <span class="lab-trace-source">@entry.Source</span>
+                <span class="lab-trace-kind">@KindLabel(KindOf(entry))</span>
+                <span class="lab-trace-message">@T(entry.English, entry.Spanish)</span>
+            </li>
+        }
+    </ol>
+    <footer>@(IsStaticDemo ? T("PAGES SIMULATION · NO LOCAL API", "SIMULACIÓN PAGES · SIN API LOCAL") : T("LOCAL RUNTIME · CHECK EACH EVENT", "ENTORNO LOCAL · REVISA CADA EVENTO"))</footer>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LabTraceEvent> Events { get; set; } = [];
+    [Parameter] public bool IsStaticDemo { get; set; }
+    [Parameter] public int LogWidth { get; set; } = 30;
+    [Parameter] public EventCallback<int> OnWidthChanged { get; set; }
+    [Parameter] public EventCallback OnToggleCollapsed { get; set; }
+
+    private ElementReference Lines;
+    private string Filter = "all";
+    private int ClearedThrough;
+    private int LastCount;
+    private IReadOnlyList<LabTraceEvent> VisibleEvents => Events.Skip(ClearedThrough).Where(e => Filter == "all" || KindOf(e) == Filter).ToArray();
+    private int LastScrolledCount;
+
+    protected override void OnParametersSet()
+    {
+        if (Events.Count < LastCount) ClearedThrough = 0;
+        LastCount = Events.Count;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Events.Count > LastScrolledCount) await JS.InvokeVoidAsync("labWorkspace.scrollLog", Lines);
+        LastScrolledCount = Events.Count;
+    }
+
+    private string KindOf(LabTraceEvent entry) => entry.Kind == "RESULT"
+        ? IsStaticDemo ? "SIMULATION" : "REAL" : entry.Kind;
+
+    private string KindLabel(string kind) => kind switch
+    {
+        "REAL" => T("REAL", "REAL"),
+        "SIMULATION" => T("SIMULATED", "SIMULADO"),
+        "EDUCATIONAL" => T("EDUCATIONAL", "EDUCATIVO"),
+        _ => T("RESULT", "RESULTADO")
+    };
+
+    private async Task CopyVisible()
+    {
+        var text = string.Join(Environment.NewLine, VisibleEvents.Select(e => $"{e.RecordedAtUtc.ToLocalTime():HH:mm:ss} [{KindOf(e)}/{e.Source}] {T(e.English, e.Spanish)}"));
+        await JS.InvokeVoidAsync("labWorkspace.copy", text);
+    }
+
+    private void ClearView() => ClearedThrough = Events.Count;
+    private async Task UpdateWidth(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var width)) await OnWidthChanged.InvokeAsync(width);
+    }
+}

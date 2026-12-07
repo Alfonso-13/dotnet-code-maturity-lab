@@ -8,7 +8,9 @@
 @inherits LocalizedComponentBase
 
 <div class="level-lab-page middle-laboratory">
-    <header class="level-lab-header">
+    <LabWorkspace Events="@TraceEvents" IsStaticDemo="@HostingProfile.IsStaticDemo">
+        <HeaderContent>
+<header class="level-lab-header">
         <div>
             <a class="course-back" href="@AppRoutes.Labs">← @T("Laboratories", "Laboratorios")</a>
             <span class="eyebrow">@T("Middle laboratory · capstone", "Laboratorio Middle · integrador")</span>
@@ -21,21 +23,12 @@
             <span>@T("Complete architecture, order-flow, and AI review evidence.", "Completa evidencia de arquitectura, flujo de órdenes y revisión IA.")</span>
         </aside>
     </header>
-
-    <p class="ai-simulation-notice" role="note">@(HostingProfile.IsStaticDemo
+<p class="ai-simulation-notice" role="note">@(HostingProfile.IsStaticDemo
             ? T("GitHub Pages demo: HTTP, SQLite, and AI outcomes below are simulated in browser memory.", "Demo de GitHub Pages: HTTP, SQLite e IA se simulan en memoria del navegador.")
             : HostingProfile.HasRealAiProvider
                 ? T("Local server: HTTP and SQLite checks call the running API; the AI check calls the configured provider.", "Servidor local: HTTP y SQLite consultan la API real; la comprobación IA llama al proveedor configurado.")
                 : T("Local server: HTTP and SQLite checks call the running API. AI uses a clearly identified deterministic simulation until a provider is configured.", "Servidor local: HTTP y SQLite consultan la API real. IA usa una simulación determinista identificada hasta configurar un proveedor."))</p>
-    <section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
-        <article><span>01</span><div><strong>@T("Choose boundaries", "Elige límites")</strong><p>@T("Separate policy from EF Core, HTTP, and provider details.", "Separa políticas de EF Core, HTTP y detalles del proveedor.")</p></div></article>
-        <article><span>02</span><div><strong>@T("Verify collaboration", "Comprueba colaboración")</strong><p>@T("Check the implemented HTTP contract and SQLite readback. JWT policy remains a separate design exercise.", "Comprueba el contrato HTTP implementado y la lectura en SQLite. La política JWT permanece como ejercicio de diseño.")</p></div></article>
-        <article><span>03</span><div><strong>@T("Keep AI optional", "Mantén IA opcional")</strong><p>@T("Exercise the configured AI boundary and verify its response requires review.", "Ejecuta el límite IA configurado y verifica que su respuesta requiere revisión.")</p></div></article>
-    </section>
-
-    <MiddleLabCodeReview />
-
-    <section class="playground middle-lab-workbench" aria-labelledby="middle-workbench-title">
+            <div class="lab-workspace-intro">
         <div class="playground-heading">
             <div>
                 <span class="eyebrow">@T("Functional design exercise", "Ejercicio funcional de diseño")</span>
@@ -51,21 +44,37 @@
             <p class="middle-lab-saved-note">@T("Your previous completion is saved. This practice run starts from the first decision.", "Tu finalización anterior está guardada. Esta práctica comienza desde la primera decisión.")</p>
         }
 
-        <MiddleLabJourney IsRunning="@IsRunning" CurrentPhase="@DisplayPhase" EvidenceCount="@EvidenceCount" JourneyStep="@JourneyStep" />
 
-        <div class="middle-decision-grid">
+            </div>
+        </HeaderContent>
+        <JourneyContent>
+            <MiddleLabJourney IsRunning="@IsRunning" CurrentPhase="@DisplayPhase" EvidenceCount="@EvidenceCount" JourneyStep="@JourneyStep" HasArchitectureEvidence="@HasArchitectureEvidence" HasIntegrationEvidence="@HasIntegrationEvidence" HasAiEvidence="@HasAiEvidence" />
+        </JourneyContent>
+        <ExerciseContent>
+<div class="middle-decision-grid">
             <MiddleLabDecisionPanel SelectedDecision="@SelectedDecision" HasArchitectureEvidence="@HasArchitectureEvidence" IsRunning="@IsRunning" DecisionFeedback="@DecisionFeedback" OnSelect="SelectDecision" />
             <MiddleLabHttpEvidencePanel HasArchitectureEvidence="@HasArchitectureEvidence" HasIntegrationEvidence="@HasIntegrationEvidence" IsRunning="@IsRunning" TestOutput="@DisplayTestOutput" OnCheck="RunIntegrationSuite" />
             <MiddleLabAiEvidencePanel HasIntegrationEvidence="@HasIntegrationEvidence" HasAiEvidence="@HasAiEvidence" IsRunning="@IsRunning" AiOutput="@DisplayAiOutput" FailureOutput="@FailureOutput" OnCheck="CheckAiBoundary" OnSimulateTimeout="SimulateProviderTimeout" />
         </div>
-        <MiddleLabChecklist HasArchitectureEvidence="@HasArchitectureEvidence" HasIntegrationEvidence="@HasIntegrationEvidence" HasAiEvidence="@HasAiEvidence" LabCompleted="@RunCompleted" CanComplete="@CanComplete" OnComplete="CompleteLab" />
+
+        </ExerciseContent>
+        <ReferenceContent>
+<section class="lab-brief" aria-label="@T("Laboratory objectives", "Objetivos del laboratorio")">
+        <article><span>01</span><div><strong>@T("Choose boundaries", "Elige límites")</strong><p>@T("Separate policy from EF Core, HTTP, and provider details.", "Separa políticas de EF Core, HTTP y detalles del proveedor.")</p></div></article>
+        <article><span>02</span><div><strong>@T("Verify collaboration", "Comprueba colaboración")</strong><p>@T("Check the implemented HTTP contract and SQLite readback. JWT policy remains a separate design exercise.", "Comprueba el contrato HTTP implementado y la lectura en SQLite. La política JWT permanece como ejercicio de diseño.")</p></div></article>
+        <article><span>03</span><div><strong>@T("Keep AI optional", "Mantén IA opcional")</strong><p>@T("Exercise the configured AI boundary and verify its response requires review.", "Ejecuta el límite IA configurado y verifica que su respuesta requiere revisión.")</p></div></article>
     </section>
-    <section class="lab-takeaway">
+            <MiddleLabCodeReview />
+<section class="lab-takeaway">
         <div><span class="eyebrow">@T("What a Middle developer should defend", "Qué debe defender un desarrollador Middle")</span><h2>@T("A cleaner design needs evidence, not only more abstractions.", "Un diseño más limpio necesita evidencia, no solo más abstracciones.")</h2></div>
         <p>@T("Explain the change pressure behind each boundary, why JWT authentication and policy authorization are different decisions, how HTTP integration tests preserve the contract, and why a configured AI adapter still obeys deterministic application policy.", "Explica la presión de cambio detrás de cada límite, por qué autenticación JWT y autorización por políticas son decisiones distintas, cómo las pruebas HTTP conservan el contrato y por qué un adaptador IA configurado todavía obedece políticas deterministas de aplicación.")</p>
     </section>
+        </ReferenceContent>
+        <VerificationContent>
+            <MiddleLabChecklist HasArchitectureEvidence="@HasArchitectureEvidence" HasIntegrationEvidence="@HasIntegrationEvidence" HasAiEvidence="@HasAiEvidence" LabCompleted="@RunCompleted" CanComplete="@CanComplete" OnComplete="CompleteLab" />
+        </VerificationContent>
+    </LabWorkspace>
 </div>
-
 @code {
     private string? SelectedDecision { get; set; }
     private string DecisionFeedback { get; set; } = string.Empty;
@@ -80,6 +89,7 @@
     private string TestOutput { get; set; } = string.Empty;
     private string AiOutput { get; set; } = string.Empty;
     private string FailureOutput { get; set; } = string.Empty;
+    private readonly List<LabTraceEvent> TraceEvents = [];
     private int EvidenceCount => (HasArchitectureEvidence ? 1 : 0) + (HasIntegrationEvidence ? 1 : 0) + (HasAiEvidence ? 1 : 0);
     private bool CanComplete => HasArchitectureEvidence && HasIntegrationEvidence && HasAiEvidence;
     // Keep initial labels derived from the active language, so switching EN/ES before
@@ -103,7 +113,7 @@
         StateHasChanged();
     }
 
-    private void SelectDecision(string decision)
+    private async Task SelectDecision(string decision)
     {
         if (IsRunning) return;
         if (SelectedDecision != decision)
@@ -122,6 +132,13 @@
         DecisionFeedback = HasArchitectureEvidence
             ? T("Correct: the application owns focused ports and composition chooses the adapters.", "Correcto: la aplicación posee puertos enfocados y la composición elige los adaptadores.")
             : T("Review: resolving dependencies inside the service hides its contract and lifetime needs.", "Revisa: resolver dependencias dentro del servicio oculta su contrato y sus ciclos de vida.");
+        await AppendTrace(new LabTraceEvent("DESIGN", HasArchitectureEvidence
+            ? "Selected constructor-injected application ports; HTTP and AI checks are now enabled in sequence."
+            : "Selected service locator; dependent checks remain locked until the design choice changes.",
+            HasArchitectureEvidence
+            ? "Se eligieron puertos de aplicación inyectados por constructor; ahora se pueden comprobar HTTP e IA en orden."
+            : "Se eligió service locator; las comprobaciones dependientes quedan bloqueadas hasta cambiar la decisión.",
+            !HasArchitectureEvidence));
     }
 
     private async Task RunIntegrationSuite()
@@ -137,21 +154,28 @@
         JourneyStep = 2;
         CurrentPhase = T("Checking the order flow", "Comprobando el flujo de órdenes");
         TestOutput = T("Checking…", "Comprobando…");
+        await AppendTrace(new LabTraceEvent(HostingProfile.IsStaticDemo ? "SIMULATION" : "HTTP", HostingProfile.IsStaticDemo
+            ? "Starting the browser-memory walkthrough; no API or SQLite will run."
+            : "Starting the local HTTP and SQLite verification.", HostingProfile.IsStaticDemo
+            ? "Iniciando el recorrido en memoria del navegador; no se ejecutarán API ni SQLite."
+            : "Iniciando la comprobación local HTTP y SQLite."));
         try
         {
-            var evidence = await EvidenceService.VerifyAsync();
+            var evidence = await EvidenceService.VerifyAsync(trace: AppendTrace);
             TestOutput = evidence.Detail;
             HasIntegrationEvidence = evidence.Passed;
             JourneyStep = evidence.Passed ? 4 : 2;
             CurrentPhase = evidence.Passed
                 ? T("Order flow confirmed", "Flujo de órdenes confirmado")
                 : T("Check failed; inspect the result and retry", "La comprobación falló; revisa el resultado y reintenta");
+            await AppendTrace(new LabTraceEvent("RESULT", evidence.Passed ? "Order-flow evidence passed." : "Order-flow evidence failed; inspect the result card.", evidence.Passed ? "La evidencia del flujo de órdenes pasó." : "Falló la evidencia del flujo; revisa la tarjeta de resultado.", !evidence.Passed));
         }
         catch (Exception)
         {
             HasIntegrationEvidence = false;
             TestOutput = T("The local API check failed unexpectedly; retry after checking the server.", "La comprobación de la API local falló de forma inesperada; revisa el servidor y reintenta.");
             CurrentPhase = T("Check failed", "Comprobación fallida");
+            await AppendTrace(new LabTraceEvent("ERROR", "Unexpected local check failure; no success recorded.", "Fallo inesperado de la comprobación local; no se registró éxito.", true));
         }
         finally { IsRunning = false; }
     }
@@ -165,6 +189,11 @@
         JourneyStep = 4;
         CurrentPhase = T("Checking the configured AI boundary", "Comprobando el límite IA configurado");
         AiOutput = T("Waiting for the provider…", "Esperando al proveedor…");
+        await AppendTrace(new LabTraceEvent(HostingProfile.HasRealAiProvider ? "AI PROVIDER" : "SIMULATION", HostingProfile.HasRealAiProvider
+            ? "Requesting a suggestion from the configured provider; the saved order is not passed for mutation."
+            : "Requesting a deterministic suggestion; no provider call is made.", HostingProfile.HasRealAiProvider
+            ? "Solicitando una sugerencia al proveedor configurado; la orden guardada no se envía para modificación."
+            : "Solicitando una sugerencia determinista; no se llama a un proveedor."));
         StateHasChanged();
         try
         {
@@ -177,6 +206,9 @@
                 ? T("LIVE PROVIDER", "PROVEEDOR REAL")
                 : T("DETERMINISTIC SIMULATION", "SIMULACIÓN DETERMINISTA");
             AiOutput = $"{source}: {suggestion.Category}\n{suggestion.Summary}\nrequiresReview={suggestion.RequiresReview}; fallback={suggestion.IsFallback}\ndomain mutation: none";
+            await AppendTrace(new LabTraceEvent(HostingProfile.HasRealAiProvider ? "AI PROVIDER" : "SIMULATION",
+                $"Suggestion returned: category {suggestion.Category}; requires review {suggestion.RequiresReview}; fallback {suggestion.IsFallback}; saved order unchanged.",
+                $"Sugerencia recibida: categoría {suggestion.Category}; requiere revisión {suggestion.RequiresReview}; fallback {suggestion.IsFallback}; orden guardada sin cambios.", !HasAiEvidence));
             JourneyStep = HasAiEvidence ? 6 : 4;
             CurrentPhase = HasAiEvidence
                 ? T("AI review boundary confirmed", "Límite de revisión IA confirmado")
@@ -187,11 +219,12 @@
             HasAiEvidence = false;
             AiOutput = T("The provider check failed unexpectedly; no suggestion was applied.", "La comprobación del proveedor falló de forma inesperada; no se aplicó ninguna sugerencia.");
             CurrentPhase = T("AI check failed", "Comprobación IA fallida");
+            await AppendTrace(new LabTraceEvent("ERROR", "AI check failed; no suggestion was applied to the order.", "Falló la comprobación IA; no se aplicó ninguna sugerencia a la orden.", true));
         }
         finally { IsRunning = false; }
     }
 
-    private void SimulateProviderTimeout()
+    private async Task SimulateProviderTimeout()
     {
         if (!HasIntegrationEvidence || IsRunning) return;
         // This fault injection is educational and separate from the configured
@@ -201,6 +234,7 @@
             $"{fallback.Summary} {fallback.Reason} " +
             $"fallback={fallback.IsFallback}; requiresReview={fallback.RequiresReview}; " +
             T("stored order unchanged", "orden guardada sin cambios");
+        await AppendTrace(new LabTraceEvent("SIMULATION", "Injected a provider timeout for this exercise; fallback requires review and the stored order stays unchanged.", "Se inyectó un tiempo de espera del proveedor para este ejercicio; el fallback requiere revisión y la orden guardada no cambia."));
     }
 
     private async Task CompleteLab()
@@ -225,6 +259,7 @@
         }
         RunCompleted = true;
         CurrentPhase = T("Middle capstone completed", "Integrador Middle completado");
+        await AppendTrace(new LabTraceEvent("PROGRESS", "Middle laboratory completion recorded in browser progress.", "La finalización del laboratorio Middle se guardó en el progreso del navegador."));
     }
 
     private void ResetExercise()
@@ -237,6 +272,7 @@
         RunCompleted = false;
         JourneyStep = 0;
         CurrentPhase = string.Empty;
+        TraceEvents.Clear();
     }
 
     private void ResetDownstreamEvidence()
@@ -247,5 +283,11 @@
         AiOutput = string.Empty;
         FailureOutput = string.Empty;
     }
+
+    private Task AppendTrace(LabTraceEvent entry) => InvokeAsync(() =>
+    {
+        TraceEvents.Add(entry);
+        StateHasChanged();
+    });
 
 }
